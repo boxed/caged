@@ -455,6 +455,32 @@ Chords is **Chord tones** (triads and arpeggios): what chords are made of.
   chord tones, one per string, on the neck, playable, with root, third (and
   seventh) present on six strings.
 
+## Power chords
+
+Two cards on the Chords tab hold fixed grips (`isPowerChord`), lassoed like
+the triads (`isLassoed`) but not CAGED chords, and with no Strings row:
+
+- **Power chords**: **5** (`ChordPower`, `chord-5`, R 5 R), **Inverted**
+  (`ChordPowerInv`, `chord-5-inv`, 5 R 5), **♭5** (`ChordPowerFlat5`,
+  `chord-b5`, R ♭5 R; `fifthInterval` 6), **4-string** (`ChordPowerFull`,
+  `chord-5-full`, R 5 R 5) and **add9** (`ChordPowerAdd9`, `chord-5add9`,
+  R 5 9 on three strings).
+- **Double stops**: **Fourths** (`ChordFourths`, `chord-4ths`, the 5th under
+  the root on adjacent strings), **Sixths** (`ChordSixths`, `chord-6ths`, root
+  and 6th with a string skipped) and **Octaves** (`ChordOctave`,
+  `chord-octave`, R x R).
+
+Each grip is one row of `powerGrip`: the degree in the bass and every note as
+(strings above the bass, semitones above the bass). `powerVoicings` puts the
+bass on every string with room and every fret where that degree is, places
+the rest by pitch (`openAbs`), so the grip refingers itself in any tuning, and
+drops what a hand cannot reach (fretted notes more than five frets apart; the
+four-string and add9 grips need all five). The lasso is colored by the bass
+string (`powerColor`, lowest string first), which the legend lists as "Root on
+string" ("5th on string" when the 5th is in the bass). The `powerChords` test
+checks every voicing is its grip and reachable in every tuning and pins the G
+shapes in standard.
+
 ## Rendering
 
 ### Triad lassos

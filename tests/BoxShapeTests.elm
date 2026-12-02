@@ -8,6 +8,7 @@ module BoxShapeTests exposing
     , shapeSlugs
     , cagedChords
     , knownChordTests
+    , powerChords
     , spelling
     , stringCounts
     , stripeEdges
@@ -29,7 +30,7 @@ a tuning's open strings and the scale intervals. These tests pin down that:
 
 import Dict
 import Expect
-import Main exposing (ScaleType(..), StringSet(..), Tuning, anchorOpen, deriveBox, cagedVoicings, diagonalAnchor, diagonalOf, diagonalShapesFor, plainOf, fourthsFor, midiAt, nextLowString, noteAt, openAbs, openString, resizeTuning, rootSpelling, scaleFromSlug, scaleIntervals, scaleSlug, spell, standardFor, standardTuning, stringCount, thirdsFor, toggleInterval, triadVoicingsFor, tuningFromSlug, tunings, tuningsFor)
+import Main exposing (ScaleType(..), StringSet(..), Tuning, anchorOpen, deriveBox, cagedVoicings, powerVoicings, diagonalAnchor, diagonalOf, diagonalShapesFor, plainOf, fourthsFor, midiAt, nextLowString, noteAt, openAbs, openString, resizeTuning, rootSpelling, scaleFromSlug, scaleIntervals, scaleSlug, spell, standardFor, standardTuning, stringCount, thirdsFor, toggleInterval, triadVoicingsFor, tuningFromSlug, tunings, tuningsFor)
 import Test exposing (Test, describe, test)
 
 
@@ -260,6 +261,14 @@ scaleName scale =
         ChordDom7 -> "ChordDom7"
         ChordMaj7 -> "ChordMaj7"
         ChordMin7 -> "ChordMin7"
+        ChordPower -> "ChordPower"
+        ChordPowerInv -> "ChordPowerInv"
+        ChordPowerFlat5 -> "ChordPowerFlat5"
+        ChordPowerFull -> "ChordPowerFull"
+        ChordPowerAdd9 -> "ChordPowerAdd9"
+        ChordFourths -> "ChordFourths"
+        ChordSixths -> "ChordSixths"
+        ChordOctave -> "ChordOctave"
         Diagonal base -> "Diagonal" ++ scaleName base
         Plain base -> "Plain" ++ scaleName base
         Custom base intervals -> scaleName base ++ "+" ++ String.join "," (List.map String.fromInt intervals)
@@ -1260,7 +1269,7 @@ shapeSlugs : Test
 shapeSlugs =
     let
         everyScale =
-            boxScales ++ arpeggios ++ cagedChordTypes ++ [ TriadMajor, TriadMinor, TriadDim, TriadAug, TriadSus2, TriadSus4, ChromaticMajor, ChromaticMinor, Blank ]
+            boxScales ++ arpeggios ++ cagedChordTypes ++ [ ChordPower, ChordPowerInv, ChordPowerFlat5, ChordPowerFull, ChordPowerAdd9, ChordFourths, ChordSixths, ChordOctave, TriadMajor, TriadMinor, TriadDim, TriadAug, TriadSus2, TriadSus4, ChromaticMajor, ChromaticMinor, Blank ]
 
         drawn =
             everyScale
@@ -1549,3 +1558,104 @@ knownChordTests =
             )
             knownChords
         )
+
+
+
+-- POWER CHORDS
+
+
+{-| Each grip's notes as `( string offset above the bass, semitones above the
+bass )`, from the top string down. -}
+powerGrip : ScaleType -> List ( Int, Int )
+powerGrip scale =
+    case scale of
+        ChordPowerInv -> [ ( 2, 12 ), ( 1, 5 ), ( 0, 0 ) ]
+        ChordPowerFlat5 -> [ ( 2, 12 ), ( 1, 6 ), ( 0, 0 ) ]
+        ChordPowerFull -> [ ( 3, 19 ), ( 2, 12 ), ( 1, 7 ), ( 0, 0 ) ]
+        ChordPowerAdd9 -> [ ( 2, 14 ), ( 1, 7 ), ( 0, 0 ) ]
+        ChordFourths -> [ ( 1, 5 ), ( 0, 0 ) ]
+        ChordSixths -> [ ( 2, 9 ), ( 0, 0 ) ]
+        ChordOctave -> [ ( 2, 12 ), ( 0, 0 ) ]
+        _ -> [ ( 2, 12 ), ( 1, 7 ), ( 0, 0 ) ]
+
+
+powerChordTypes : List ScaleType
+powerChordTypes =
+    [ ChordPower, ChordPowerInv, ChordPowerFlat5, ChordPowerFull, ChordPowerAdd9, ChordFourths, ChordSixths, ChordOctave ]
+
+
+{-| Every power chord and double stop, in every tuning and from every root, is
+its grip (R 5 R, 5 R 5, R x R, …) on the neck, with the right note in the bass,
+and a hand can reach it.
+And in standard tuning they are the shapes everyone plays. -}
+powerChords : Test
+powerChords =
+    describe "Power chords"
+        [ describe "every voicing is its grip, in every tuning" <|
+            List.concatMap
+                (\scale ->
+                    List.map
+                        (\tuning ->
+                            test (scaleName scale ++ " in " ++ tuning.name ++ " (" ++ String.fromInt (stringCount tuning) ++ " strings, " ++ tuning.slug ++ ")") <|
+                                \_ ->
+                                    let
+                                        pitch ( s, f ) =
+                                            openAbs tuning s + f
+
+                                        bassDegree =
+                                            if scale == ChordPowerInv || scale == ChordFourths then
+                                                7
+
+                                            else
+                                                0
+
+                                        bad root v =
+                                            case List.reverse v.notes of
+                                                (( bs, bf ) as bass) :: _ ->
+                                                    (v.notes
+                                                        |> List.map (\( s, f ) -> ( bs - s, pitch ( s, f ) - pitch bass ))
+                                                    )
+                                                        /= powerGrip scale
+                                                        || modBy 12 (noteAt tuning bs bf - root) /= bassDegree
+                                                        || List.any (\( _, f ) -> f < 0 || f > 22) v.notes
+                                                        || (let
+                                                                fretted =
+                                                                    List.filter ((<) 0) (List.map Tuple.second v.notes)
+                                                            in
+                                                            Maybe.map2 (-) (List.maximum fretted) (List.minimum fretted)
+                                                                |> Maybe.withDefault 0
+                                                                |> (\span -> span > 4)
+                                                           )
+
+                                                [] ->
+                                                    True
+                                    in
+                                    List.range 0 11
+                                        |> List.concatMap (\root -> List.filter (bad root) (powerVoicings tuning scale root))
+                                        |> List.map (.notes >> chart tuning)
+                                        |> Expect.equalLists []
+                        )
+                        presetTunings
+                )
+                powerChordTypes
+        , describe "G in standard tuning" <|
+            List.map
+                (\( scale, wanted ) ->
+                    test (scaleName scale) <|
+                        \_ ->
+                            powerVoicings standardTuning scale 7
+                                |> List.map (.notes >> chart standardTuning)
+                                |> List.filter (\c -> List.member c wanted)
+                                |> List.sort
+                                |> Expect.equalLists (List.sort wanted)
+                )
+                [ ( ChordPower, [ "3 5 5 x x x", "x 10 12 12 x x", "x x 5 7 8 x" ] )
+                , ( ChordPowerInv, [ "10 10 12 x x x", "x 5 5 7 x x" ] )
+                , ( ChordPowerFlat5, [ "3 4 5 x x x", "x 10 11 12 x x" ] )
+                , ( ChordOctave, [ "3 x 5 x x x", "x 10 x 12 x x", "x x 5 x 8 x" ] )
+                , ( ChordPowerFull, [ "3 5 5 7 x x", "15 17 17 19 x x" ] )
+                , ( ChordPowerAdd9, [ "3 5 7 x x x", "x 10 12 14 x x" ] )
+                , ( ChordFourths, [ "10 10 x x x x", "x 5 5 x x x", "x x x 7 8 x" ] )
+                , ( ChordSixths, [ "3 x 2 x x x", "x x 5 x 5 x", "x x x 12 x 12" ] )
+                ]
+        ]

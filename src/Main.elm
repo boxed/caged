@@ -30,6 +30,7 @@ port module Main exposing
     , toggleInterval
     , triadVoicingsFor
     , cagedVoicings
+    , powerVoicings
     , tuningFromSlug
     , tunings
     , tuningsFor
@@ -273,6 +274,14 @@ type ScaleType
     | ChordDom7
     | ChordMaj7
     | ChordMin7
+    | ChordPower
+    | ChordPowerInv
+    | ChordPowerFlat5
+    | ChordPowerFull
+    | ChordPowerAdd9
+    | ChordFourths
+    | ChordSixths
+    | ChordOctave
     | ArpMaj7
     | ArpDom7
     | ArpMin7
@@ -341,7 +350,7 @@ tabOf scale =
         base =
             baseScale (boxedOf scale)
     in
-    if isCagedChord base then
+    if isCagedChord base || isPowerChord base then
         ChordsTab
 
     else if isTriad base || isArpeggio base then
@@ -960,6 +969,14 @@ scaleSlug s =
         ChordDom7 -> "chord-7"
         ChordMaj7 -> "chord-maj7"
         ChordMin7 -> "chord-m7"
+        ChordPower -> "chord-5"
+        ChordPowerInv -> "chord-5-inv"
+        ChordPowerFlat5 -> "chord-b5"
+        ChordPowerFull -> "chord-5-full"
+        ChordPowerAdd9 -> "chord-5add9"
+        ChordFourths -> "chord-4ths"
+        ChordSixths -> "chord-6ths"
+        ChordOctave -> "chord-octave"
         ArpMaj7 -> "arp-maj7"
         ArpDom7 -> "arp-7"
         ArpMin7 -> "arp-m7"
@@ -1063,6 +1080,14 @@ presetFromSlug s =
         "chord-7" -> Just ChordDom7
         "chord-maj7" -> Just ChordMaj7
         "chord-m7" -> Just ChordMin7
+        "chord-5" -> Just ChordPower
+        "chord-5-inv" -> Just ChordPowerInv
+        "chord-b5" -> Just ChordPowerFlat5
+        "chord-5-full" -> Just ChordPowerFull
+        "chord-5add9" -> Just ChordPowerAdd9
+        "chord-4ths" -> Just ChordFourths
+        "chord-6ths" -> Just ChordSixths
+        "chord-octave" -> Just ChordOctave
         "arp-maj7" -> Just ArpMaj7
         "arp-7" -> Just ArpDom7
         "arp-m7" -> Just ArpMin7
@@ -1787,6 +1812,14 @@ scaleDegrees st =
         ChordDom7 -> [ 1, 3, 5, 7 ]
         ChordMaj7 -> [ 1, 3, 5, 7 ]
         ChordMin7 -> [ 1, 3, 5, 7 ]
+        ChordPower -> [ 1, 5 ]
+        ChordPowerInv -> [ 1, 5 ]
+        ChordPowerFlat5 -> [ 1, 5 ]
+        ChordPowerFull -> [ 1, 5 ]
+        ChordPowerAdd9 -> [ 1, 2, 5 ]
+        ChordFourths -> [ 1, 5 ]
+        ChordSixths -> [ 1, 6 ]
+        ChordOctave -> [ 1 ]
         ArpMaj7 -> [ 1, 3, 5, 7 ]
         ArpDom7 -> [ 1, 3, 5, 7 ]
         ArpMin7 -> [ 1, 3, 5, 7 ]
@@ -2309,6 +2342,31 @@ scaleIntervals st =
         ChordMin7 ->
             [ 0, 3, 7, 10 ]
 
+        -- Power chords: root and fifth, no third (`powerVoicings`).
+        ChordPower ->
+            [ 0, 7 ]
+
+        ChordPowerInv ->
+            [ 0, 7 ]
+
+        ChordPowerFlat5 ->
+            [ 0, 6 ]
+
+        ChordPowerFull ->
+            [ 0, 7 ]
+
+        ChordPowerAdd9 ->
+            [ 0, 2, 7 ]
+
+        ChordFourths ->
+            [ 0, 7 ]
+
+        ChordSixths ->
+            [ 0, 9 ]
+
+        ChordOctave ->
+            [ 0 ]
+
         -- Seventh-chord arpeggios, always drawn as diagonal sweep shapes
         -- (`isArpeggio`).
         ArpMaj7 ->
@@ -2559,7 +2617,14 @@ isCagedChord scale =
 and the chords. The whole neck goes under their opaque pills. -}
 isLassoed : ScaleType -> Bool
 isLassoed scale =
-    isTriad scale || isCagedChord scale
+    isTriad scale || isCagedChord scale || isPowerChord scale
+
+
+{-| The power chords and double stops: fixed grips, a shape per string they are
+rooted on, lassoed (`powerVoicings`). -}
+isPowerChord : ScaleType -> Bool
+isPowerChord scale =
+    List.member scale [ ChordPower, ChordPowerInv, ChordPowerFlat5, ChordPowerFull, ChordPowerAdd9, ChordFourths, ChordSixths, ChordOctave ]
 
 
 {-| The triad modes (major, minor, diminished, augmented, sus2, sus4): not scales either, but chords — three notes, drawn as
@@ -3213,6 +3278,126 @@ triadsOnStringSet tuning scale root top =
             (\low -> degreeOf (top + 2) low |> Maybe.andThen (\inv -> voicingFrom inv low))
 
 
+{-| A power chord or double stop is a fixed grip: which degree is in the bass
+(`bass`, 0 the root or 7 the 5th), and each note's place as `( strings above
+the bass string, semitones above the bass note )`, from the top string down. -}
+type alias Grip =
+    { bass : Int
+    , notes : List ( Int, Int )
+    }
+
+
+powerGrip : ScaleType -> Grip
+powerGrip scale =
+    case scale of
+        -- 5 R 5: the root a fourth above the bass.
+        ChordPowerInv ->
+            { bass = 7, notes = [ ( 2, 12 ), ( 1, 5 ), ( 0, 0 ) ] }
+
+        ChordPowerFlat5 ->
+            { bass = 0, notes = [ ( 2, 12 ), ( 1, 6 ), ( 0, 0 ) ] }
+
+        ChordPowerFull ->
+            { bass = 0, notes = [ ( 3, 19 ), ( 2, 12 ), ( 1, 7 ), ( 0, 0 ) ] }
+
+        -- R 5 9: the 9 a fifth above the 5th, on the next string.
+        ChordPowerAdd9 ->
+            { bass = 0, notes = [ ( 2, 14 ), ( 1, 7 ), ( 0, 0 ) ] }
+
+        -- The 5th under the root, a fourth below it: the grip that moves in
+        -- parallel fourths.
+        ChordFourths ->
+            { bass = 7, notes = [ ( 1, 5 ), ( 0, 0 ) ] }
+
+        -- The root and the 6th above it, with a string skipped between them,
+        -- the way sixths are played (G and e, D and B).
+        ChordSixths ->
+            { bass = 0, notes = [ ( 2, 9 ), ( 0, 0 ) ] }
+
+        ChordOctave ->
+            { bass = 0, notes = [ ( 2, 12 ), ( 0, 0 ) ] }
+
+        _ ->
+            { bass = 0, notes = [ ( 2, 12 ), ( 1, 7 ), ( 0, 0 ) ] }
+
+
+{-| Every instance of a power chord or double stop on the neck, one lasso per
+grip (`powerGrip`): on every string its bass note can sit on and at every fret
+it does, each other note placed by pitch (`openAbs`) on its string, so the
+grip refingers itself for any tuning — across standard's G–B third it
+stretches a fret, in drop D the 5 lies flat across one fret. A grip a hand
+cannot reach (fretted notes more than five frets apart, which only odd tunings
+ask for) is left out; the four-string and add9 grips need all five.
+
+The shape changes with the string it sits on, so that is what colors the
+lasso (`powerColor`). -}
+powerVoicings : Tuning -> ScaleType -> Int -> List Triad
+powerVoicings tuning scale root =
+    let
+        n =
+            stringCount tuning
+
+        grip =
+            powerGrip scale
+
+        placed bass f =
+            grip.notes
+                |> List.map
+                    (\( up, semis ) ->
+                        let
+                            s =
+                                bass - up
+                        in
+                        ( s, openAbs tuning bass + f + semis - openAbs tuning s )
+                    )
+
+        reachable notes =
+            let
+                frets =
+                    List.map Tuple.second notes
+
+                fretted =
+                    List.filter ((<) 0) frets
+            in
+            List.all (\f -> f >= 0 && f <= numFrets) frets
+                && (Maybe.map2 (-) (List.maximum fretted) (List.minimum fretted) |> Maybe.withDefault 0)
+                <= 4
+
+        onString bass =
+            List.range 0 numFrets
+                |> List.filter (\f -> modBy 12 (noteAt tuning bass f - root) == grip.bass)
+                |> List.map (placed bass)
+                |> List.filter reachable
+                |> List.map
+                    (\notes ->
+                        { notes = notes
+                        , inversion = powerColor tuning bass
+                        , radius = triadSetRadius n (bass - gripHeight grip)
+                        }
+                    )
+    in
+    List.concatMap onString (powerBassStrings tuning scale)
+
+
+{-| How many strings a grip reaches above its bass string. -}
+gripHeight : Grip -> Int
+gripHeight grip =
+    List.map Tuple.first grip.notes |> List.maximum |> Maybe.withDefault 0
+
+
+{-| The strings a grip's bass note can be on: every string with room above it. -}
+powerBassStrings : Tuning -> ScaleType -> List Int
+powerBassStrings tuning scale =
+    List.reverse (List.range (1 + gripHeight (powerGrip scale)) (stringCount tuning))
+
+
+{-| A power chord's lasso color, by the string its bass note is on: the lowest
+string first, repeating every five strings. -}
+powerColor : Tuning -> Int -> Int
+powerColor tuning bass =
+    modBy 5 (stringCount tuning - bass)
+
+
 {-| Diagonal pentatonic: a 2-string climbing shape. The shapes are identical
 for the minor and major variants — only the anchor moves. Minor starts on the
 ♭3 (pattern 1's lower string carries ♭3, 4, 5; upper string ♭7, R); major is
@@ -3573,6 +3758,14 @@ thirdOf scale =
         ChordDom7 -> 4
         ChordMaj7 -> 4
         ChordMin7 -> 3
+        ChordPower -> -1
+        ChordPowerInv -> -1
+        ChordPowerFlat5 -> -1
+        ChordPowerFull -> -1
+        ChordPowerAdd9 -> -1
+        ChordFourths -> -1
+        ChordSixths -> -1
+        ChordOctave -> -1
         ArpMaj7 -> 4
         ArpDom7 -> 4
         ArpMin7 -> 3
@@ -3635,6 +3828,14 @@ seventhOf scale =
         ChordDom7 -> 10
         ChordMaj7 -> 11
         ChordMin7 -> 10
+        ChordPower -> -1
+        ChordPowerInv -> -1
+        ChordPowerFlat5 -> -1
+        ChordPowerFull -> -1
+        ChordPowerAdd9 -> -1
+        ChordFourths -> -1
+        ChordSixths -> -1
+        ChordOctave -> -1
         ArpMaj7 -> 11
         ArpDom7 -> 10
         ArpMin7 -> 10
@@ -3656,6 +3857,9 @@ fifthInterval scale =
 
         TriadAug ->
             8
+
+        ChordPowerFlat5 ->
+            6
 
         ArpHalfDim ->
             6
@@ -4633,6 +4837,14 @@ scaleTitle scale =
         ChordDom7 -> "Dominant 7th Chord"
         ChordMaj7 -> "Major 7th Chord"
         ChordMin7 -> "Minor 7th Chord"
+        ChordPower -> "Power Chord"
+        ChordPowerInv -> "Inverted Power Chord"
+        ChordPowerFlat5 -> "♭5 Power Chord"
+        ChordPowerFull -> "4-String Power Chord"
+        ChordPowerAdd9 -> "5add9 Power Chord"
+        ChordFourths -> "Fourths"
+        ChordSixths -> "Sixths"
+        ChordOctave -> "Octaves"
         ArpMaj7 -> "Major 7th Arpeggio"
         ArpDom7 -> "Dominant 7th Arpeggio"
         ArpMin7 -> "Minor 7th Arpeggio"
@@ -4716,6 +4928,14 @@ intervalLabels st =
         ChordDom7 -> [ "R", "3", "5", "♭7" ]
         ChordMaj7 -> [ "R", "3", "5", "7" ]
         ChordMin7 -> [ "R", "♭3", "5", "♭7" ]
+        ChordPower -> [ "R", "5" ]
+        ChordPowerInv -> [ "R", "5" ]
+        ChordPowerFlat5 -> [ "R", "♭5" ]
+        ChordPowerFull -> [ "R", "5" ]
+        ChordPowerAdd9 -> [ "R", "9", "5" ]
+        ChordFourths -> [ "R", "5" ]
+        ChordSixths -> [ "R", "6" ]
+        ChordOctave -> [ "R" ]
         ArpMaj7 -> [ "R", "3", "5", "7" ]
         ArpDom7 -> [ "R", "3", "5", "♭7" ]
         ArpMin7 -> [ "R", "♭3", "5", "♭7" ]
@@ -5060,6 +5280,18 @@ scalePicker model =
                             , scaleButton model ChordDom7 "7"
                             , scaleButton model ChordMaj7 "maj7"
                             , scaleButton model ChordMin7 "m7"
+                            ]
+                        , scaleGroup "Power chords"
+                            [ scaleButton model ChordPower "5"
+                            , scaleButton model ChordPowerInv "Inverted"
+                            , scaleButton model ChordPowerFlat5 "♭5"
+                            , scaleButton model ChordPowerFull "4-string"
+                            , scaleButton model ChordPowerAdd9 "add9"
+                            ]
+                        , scaleGroup "Double stops"
+                            [ scaleButton model ChordFourths "Fourths"
+                            , scaleButton model ChordSixths "Sixths"
+                            , scaleButton model ChordOctave "Octaves"
                             ]
                         ]
 
@@ -5855,6 +6087,9 @@ drawBoxRegions board =
 
     else if isCagedChord board.scale then
         drawLassos board True (cagedVoicings board.tuning board.scale board.root)
+
+    else if isPowerChord board.scale then
+        drawLassos board False (powerVoicings board.tuning board.scale board.root)
 
     else if board.shading == Unshaded then
         -- Off: the scale's positions are not drawn, only its notes. In all
@@ -7386,6 +7621,17 @@ viewLegend board =
                 legendText "Shapes:"
                     :: List.map (legendRing board) (List.indexedMap Tuple.pair cagedShapeNames)
 
+            else if isPowerChord board.scale then
+                legendText
+                    (if (powerGrip board.scale).bass == 7 then
+                        "5th on string:"
+
+                     else
+                        "Root on string:"
+                    )
+                    :: List.map (\s -> legendRing board ( powerColor board.tuning s, stringLabel board.tuning s ))
+                        (powerBassStrings board.tuning board.scale)
+
             else if isTriad board.scale then
                 legendText "Bass note:"
                     :: List.map (legendRing board) [ ( 0, "root" ), ( 1, triadMiddle board.scale ++ " (1st inv)" ), ( 2, "5th (2nd inv)" ) ]
@@ -7481,6 +7727,28 @@ viewLegend board =
                     legendMarker (hueless board) "circle-dashed" "3rd"
                 , legendMarker (hueless board) "circle-dotted" "5th"
                 ]
+
+            else if isPowerChord board.scale then
+                legendText "Tones:"
+                    :: legendMarker (hueless board) "square-dark" "Root"
+                    :: (case board.scale of
+                            ChordOctave ->
+                                []
+
+                            ChordPowerFlat5 ->
+                                [ legendMarker (hueless board) "circle-dotted" "♭5" ]
+
+                            ChordPowerAdd9 ->
+                                [ legendMarker (hueless board) "circle-dotted" "5th"
+                                , legendMarker (hueless board) "circle-plain" "9th"
+                                ]
+
+                            ChordSixths ->
+                                [ legendMarker (hueless board) "circle-plain" "6th" ]
+
+                            _ ->
+                                [ legendMarker (hueless board) "circle-dotted" "5th" ]
+                       )
 
             else
                 [ legendText "Tones:"
