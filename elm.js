@@ -519,11 +519,11 @@ function _Debug_crash_UNUSED(identifier, fact1, fact2, fact3, fact4)
 
 function _Debug_regionToString(region)
 {
-	if (region.bA.a$ === region.bP.a$)
+	if (region.bF.a3 === region.bU.a3)
 	{
-		return 'on line ' + region.bA.a$;
+		return 'on line ' + region.bF.a3;
 	}
-	return 'on lines ' + region.bA.a$ + ' through ' + region.bP.a$;
+	return 'on lines ' + region.bF.a3 + ' through ' + region.bU.a3;
 }
 
 
@@ -1857,9 +1857,9 @@ var _Platform_worker = F4(function(impl, flagDecoder, debugMetadata, args)
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.cP,
-		impl.dh,
-		impl.da,
+		impl.cU,
+		impl.dk,
+		impl.df,
 		function() { return function() {} }
 	);
 });
@@ -2719,9 +2719,9 @@ var _VirtualDom_mapEventTuple = F2(function(func, tuple)
 var _VirtualDom_mapEventRecord = F2(function(func, record)
 {
 	return {
-		at: func(record.at),
-		bC: record.bC,
-		bv: record.bv
+		ay: func(record.ay),
+		bH: record.bH,
+		bA: record.bA
 	}
 });
 
@@ -2989,11 +2989,11 @@ function _VirtualDom_makeCallback(eventNode, initialHandler)
 		// 3 = Custom
 
 		var value = result.a;
-		var message = !tag ? value : tag < 3 ? value.a : value.at;
-		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.bC;
+		var message = !tag ? value : tag < 3 ? value.a : value.ay;
+		var stopPropagation = tag == 1 ? value.b : tag == 3 && value.bH;
 		var currentEventNode = (
 			stopPropagation && event.stopPropagation(),
-			(tag == 2 ? value.b : tag == 3 && value.bv) && event.preventDefault(),
+			(tag == 2 ? value.b : tag == 3 && value.bA) && event.preventDefault(),
 			eventNode
 		);
 		var tagger;
@@ -3943,11 +3943,11 @@ var _Browser_element = _Debugger_element || F4(function(impl, flagDecoder, debug
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.cP,
-		impl.dh,
-		impl.da,
+		impl.cU,
+		impl.dk,
+		impl.df,
 		function(sendToApp, initialModel) {
-			var view = impl.di;
+			var view = impl.dl;
 			/**/
 			var domNode = args['node'];
 			//*/
@@ -3979,12 +3979,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 	return _Platform_initialize(
 		flagDecoder,
 		args,
-		impl.cP,
-		impl.dh,
-		impl.da,
+		impl.cU,
+		impl.dk,
+		impl.df,
 		function(sendToApp, initialModel) {
-			var divertHrefToApp = impl.by && impl.by(sendToApp)
-			var view = impl.di;
+			var divertHrefToApp = impl.bD && impl.bD(sendToApp)
+			var view = impl.dl;
 			var title = _VirtualDom_doc.title;
 			var bodyNode = _VirtualDom_doc.body;
 			var currNode = _VirtualDom_virtualize(bodyNode);
@@ -3992,12 +3992,12 @@ var _Browser_document = _Debugger_document || F4(function(impl, flagDecoder, deb
 			{
 				_VirtualDom_divertHrefToApp = divertHrefToApp;
 				var doc = view(model);
-				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.cw);
+				var nextNode = _VirtualDom_node('body')(_List_Nil)(doc.cC);
 				var patches = _VirtualDom_diff(currNode, nextNode);
 				bodyNode = _VirtualDom_applyPatches(bodyNode, currNode, patches, sendToApp);
 				currNode = nextNode;
 				_VirtualDom_divertHrefToApp = 0;
-				(title !== doc.de) && (_VirtualDom_doc.title = title = doc.de);
+				(title !== doc.di) && (_VirtualDom_doc.title = title = doc.di);
 			});
 		}
 	);
@@ -4053,12 +4053,12 @@ function _Browser_makeAnimator(model, draw)
 
 function _Browser_application(impl)
 {
-	var onUrlChange = impl.c1;
-	var onUrlRequest = impl.c2;
+	var onUrlChange = impl.c6;
+	var onUrlRequest = impl.c7;
 	var key = function() { key.a(onUrlChange(_Browser_getUrl())); };
 
 	return _Browser_document({
-		by: function(sendToApp)
+		bD: function(sendToApp)
 		{
 			key.a = sendToApp;
 			_Browser_window.addEventListener('popstate', key);
@@ -4074,9 +4074,9 @@ function _Browser_application(impl)
 					var next = $elm$url$Url$fromString(href).a;
 					sendToApp(onUrlRequest(
 						(next
-							&& curr.ca === next.ca
-							&& curr.bX === next.bX
-							&& curr.b7.a === next.b7.a
+							&& curr.cf === next.cf
+							&& curr.b0 === next.b0
+							&& curr.cc.a === next.cc.a
 						)
 							? $elm$browser$Browser$Internal(next)
 							: $elm$browser$Browser$External(href)
@@ -4084,13 +4084,13 @@ function _Browser_application(impl)
 				}
 			});
 		},
-		cP: function(flags)
+		cU: function(flags)
 		{
-			return A3(impl.cP, flags, _Browser_getUrl(), key);
+			return A3(impl.cU, flags, _Browser_getUrl(), key);
 		},
-		di: impl.di,
-		dh: impl.dh,
-		da: impl.da
+		dl: impl.dl,
+		dk: impl.dk,
+		df: impl.df
 	});
 }
 
@@ -4156,17 +4156,17 @@ var _Browser_decodeEvent = F2(function(decoder, event)
 function _Browser_visibilityInfo()
 {
 	return (typeof _VirtualDom_doc.hidden !== 'undefined')
-		? { cM: 'hidden', cz: 'visibilitychange' }
+		? { cR: 'hidden', cF: 'visibilitychange' }
 		:
 	(typeof _VirtualDom_doc.mozHidden !== 'undefined')
-		? { cM: 'mozHidden', cz: 'mozvisibilitychange' }
+		? { cR: 'mozHidden', cF: 'mozvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.msHidden !== 'undefined')
-		? { cM: 'msHidden', cz: 'msvisibilitychange' }
+		? { cR: 'msHidden', cF: 'msvisibilitychange' }
 		:
 	(typeof _VirtualDom_doc.webkitHidden !== 'undefined')
-		? { cM: 'webkitHidden', cz: 'webkitvisibilitychange' }
-		: { cM: 'hidden', cz: 'visibilitychange' };
+		? { cR: 'webkitHidden', cF: 'webkitvisibilitychange' }
+		: { cR: 'hidden', cF: 'visibilitychange' };
 }
 
 
@@ -4247,12 +4247,12 @@ var _Browser_call = F2(function(functionName, id)
 function _Browser_getViewport()
 {
 	return {
-		ce: _Browser_getScene(),
-		cn: {
-			cp: _Browser_window.pageXOffset,
-			cq: _Browser_window.pageYOffset,
-			bF: _Browser_doc.documentElement.clientWidth,
-			bV: _Browser_doc.documentElement.clientHeight
+		cj: _Browser_getScene(),
+		ct: {
+			cv: _Browser_window.pageXOffset,
+			cw: _Browser_window.pageYOffset,
+			bK: _Browser_doc.documentElement.clientWidth,
+			b_: _Browser_doc.documentElement.clientHeight
 		}
 	};
 }
@@ -4262,8 +4262,8 @@ function _Browser_getScene()
 	var body = _Browser_doc.body;
 	var elem = _Browser_doc.documentElement;
 	return {
-		bF: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
-		bV: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
+		bK: Math.max(body.scrollWidth, body.offsetWidth, elem.scrollWidth, elem.offsetWidth, elem.clientWidth),
+		b_: Math.max(body.scrollHeight, body.offsetHeight, elem.scrollHeight, elem.offsetHeight, elem.clientHeight)
 	};
 }
 
@@ -4286,15 +4286,15 @@ function _Browser_getViewportOf(id)
 	return _Browser_withNode(id, function(node)
 	{
 		return {
-			ce: {
-				bF: node.scrollWidth,
-				bV: node.scrollHeight
+			cj: {
+				bK: node.scrollWidth,
+				b_: node.scrollHeight
 			},
-			cn: {
-				cp: node.scrollLeft,
-				cq: node.scrollTop,
-				bF: node.clientWidth,
-				bV: node.clientHeight
+			ct: {
+				cv: node.scrollLeft,
+				cw: node.scrollTop,
+				bK: node.clientWidth,
+				b_: node.clientHeight
 			}
 		};
 	});
@@ -4324,18 +4324,18 @@ function _Browser_getElement(id)
 		var x = _Browser_window.pageXOffset;
 		var y = _Browser_window.pageYOffset;
 		return {
-			ce: _Browser_getScene(),
-			cn: {
-				cp: x,
-				cq: y,
-				bF: _Browser_doc.documentElement.clientWidth,
-				bV: _Browser_doc.documentElement.clientHeight
+			cj: _Browser_getScene(),
+			ct: {
+				cv: x,
+				cw: y,
+				bK: _Browser_doc.documentElement.clientWidth,
+				b_: _Browser_doc.documentElement.clientHeight
 			},
-			cF: {
-				cp: x + rect.left,
-				cq: y + rect.top,
-				bF: rect.width,
-				bV: rect.height
+			cL: {
+				cv: x + rect.left,
+				cw: y + rect.top,
+				bK: rect.width,
+				b_: rect.height
 			}
 		};
 	});
@@ -4408,10 +4408,10 @@ var _Bitwise_shiftRightZfBy = F2(function(offset, a)
 	return a >>> offset;
 });
 var $author$project$Main$LinkClicked = function (a) {
-	return {$: 23, a: a};
+	return {$: 24, a: a};
 };
 var $author$project$Main$UrlChanged = function (a) {
-	return {$: 22, a: a};
+	return {$: 23, a: a};
 };
 var $elm$core$List$cons = _List_cons;
 var $elm$core$Elm$JsArray$foldr = _JsArray_foldr;
@@ -4918,7 +4918,7 @@ var $elm$url$Url$Http = 0;
 var $elm$url$Url$Https = 1;
 var $elm$url$Url$Url = F6(
 	function (protocol, host, port_, path, query, fragment) {
-		return {bR: fragment, bX: host, b5: path, b7: port_, ca: protocol, a4: query};
+		return {bW: fragment, b0: host, ca: path, cc: port_, cf: protocol, a9: query};
 	});
 var $elm$core$String$contains = _String_contains;
 var $elm$core$String$length = _String_length;
@@ -5201,7 +5201,7 @@ var $elm$json$Json$Decode$field = _Json_decodeField;
 var $author$project$Main$compactWidth = 1000;
 var $author$project$Main$AllStrings = {$: 0};
 var $author$project$Main$Ionian = {$: 3};
-var $author$project$Main$defaultNeck = {g: 0, a: $author$project$Main$Ionian, B: $author$project$Main$AllStrings};
+var $author$project$Main$defaultNeck = {O: $elm$core$Maybe$Nothing, d: 0, a: $author$project$Main$Ionian, z: $author$project$Main$AllStrings};
 var $elm$core$List$drop = F2(
 	function (n, list) {
 		drop:
@@ -5265,7 +5265,7 @@ var $elm$core$List$filter = F2(
 	});
 var $author$project$Practice$Preset = F3(
 	function (id, name, bars) {
-		return {f: bars, aj: id, r: name};
+		return {g: bars, an: id, r: name};
 	});
 var $author$project$Practice$Q7 = 2;
 var $author$project$Practice$Q7s9 = 9;
@@ -5411,7 +5411,7 @@ var $author$project$Practice$presetById = function (id) {
 		A2(
 			$elm$core$List$filter,
 			function (p) {
-				return _Utils_eq(p.aj, id);
+				return _Utils_eq(p.an, id);
 			},
 			$author$project$Practice$presets));
 };
@@ -5431,7 +5431,7 @@ var $author$project$Practice$MajFam = 0;
 var $author$project$Practice$MinFam = 1;
 var $author$project$Practice$QualInfo = F6(
 	function (id, label, name, basic, fam, tones) {
-		return {aK: basic, ap: fam, aj: id, aP: label, r: name, df: tones};
+		return {aO: basic, au: fam, an: id, aT: label, r: name, cs: tones};
 	});
 var $author$project$Practice$qualInfo = function (q) {
 	switch (q) {
@@ -5558,7 +5558,7 @@ var $author$project$Practice$qualInfo = function (q) {
 	}
 };
 var $author$project$Practice$fam = function (q) {
-	return $author$project$Practice$qualInfo(q).ap;
+	return $author$project$Practice$qualInfo(q).au;
 };
 var $author$project$Practice$simplify = F2(
 	function (moreOpen, bars) {
@@ -5596,7 +5596,7 @@ var $author$project$Practice$barsFromPreset = F3(
 					A2(
 						$elm$core$Basics$composeR,
 						function ($) {
-							return $.f;
+							return $.g;
 						},
 						$elm$core$List$map(
 							function (_v0) {
@@ -5604,16 +5604,16 @@ var $author$project$Practice$barsFromPreset = F3(
 								var q = _v0.b;
 								return {
 									h: q,
-									g: A2($elm$core$Basics$modBy, 12, key + d)
+									d: A2($elm$core$Basics$modBy, 12, key + d)
 								};
 							})),
 					$author$project$Practice$presetById(id))));
 	});
-var $author$project$Practice$defaultMix = {Z: 90, aY: 80, aZ: 75, a_: 55, a1: 90};
+var $author$project$Practice$defaultMix = {ab: 90, a0: 80, a1: 75, a2: 55, a5: 90};
 var $author$project$Practice$defaultPreset = 'ballad';
 var $author$project$Practice$StyleInfo = F6(
 	function (id, name, _short, bpm, feel, hint) {
-		return {z: bpm, u: feel, bW: hint, aj: id, r: name, cf: _short};
+		return {A: bpm, u: feel, b$: hint, an: id, r: name, ck: _short};
 	});
 var $author$project$Practice$styleInfo = function (s) {
 	switch (s) {
@@ -5627,22 +5627,22 @@ var $author$project$Practice$styleInfo = function (s) {
 };
 var $author$project$Practice$defaults = function (seed) {
 	return {
-		f: A3($author$project$Practice$barsFromPreset, false, $author$project$Practice$defaultPreset, 0),
-		z: $author$project$Practice$styleInfo(2).z,
-		aL: '',
+		g: A3($author$project$Practice$barsFromPreset, false, $author$project$Practice$defaultPreset, 0),
+		A: $author$project$Practice$styleInfo(2).A,
+		aP: '',
 		u: $author$project$Practice$styleInfo(2).u,
-		aq: $elm$core$Maybe$Nothing,
-		bf: 0,
-		ad: false,
-		a2: false,
-		aQ: 0,
-		ae: $author$project$Practice$defaultMix,
-		D: false,
 		av: $elm$core$Maybe$Nothing,
-		X: false,
-		bx: seed,
-		N: 0,
-		M: $author$project$Practice$FromPreset($author$project$Practice$defaultPreset),
+		bk: 0,
+		ag: false,
+		a6: false,
+		aU: 0,
+		ah: $author$project$Practice$defaultMix,
+		D: false,
+		az: $elm$core$Maybe$Nothing,
+		_: false,
+		bC: seed,
+		Q: 0,
+		N: $author$project$Practice$FromPreset($author$project$Practice$defaultPreset),
 		F: 2
 	};
 };
@@ -5711,11 +5711,11 @@ var $author$project$Practice$clampSelected = function (model) {
 	return _Utils_update(
 		model,
 		{
-			N: A3(
+			Q: A3(
 				$elm$core$Basics$clamp,
 				0,
-				$elm$core$List$length(model.f) - 1,
-				model.N)
+				$elm$core$List$length(model.g) - 1,
+				model.Q)
 		});
 };
 var $elm$core$List$maybeCons = F3(
@@ -5935,22 +5935,22 @@ var $author$project$Practice$level = F2(
 	function (c, mix) {
 		switch (c) {
 			case 0:
-				return mix.aY;
+				return mix.a0;
 			case 1:
-				return mix.Z;
+				return mix.ab;
 			case 2:
-				return mix.a_;
+				return mix.a2;
 			case 3:
-				return mix.aZ;
-			default:
 				return mix.a1;
+			default:
+				return mix.a5;
 		}
 	});
 var $author$project$Practice$maxBars = 16;
 var $elm$core$Basics$neq = _Utils_notEqual;
 var $author$project$Practice$Bar = F2(
 	function (root, q) {
-		return {h: q, g: root};
+		return {h: q, d: root};
 	});
 var $elm$core$Maybe$map2 = F3(
 	function (func, ma, mb) {
@@ -5980,7 +5980,7 @@ var $author$project$Practice$qualFromId = function (id) {
 			$elm$core$List$filter,
 			function (q) {
 				return _Utils_eq(
-					$author$project$Practice$qualInfo(q).aj,
+					$author$project$Practice$qualInfo(q).an,
 					id);
 			},
 			$author$project$Practice$qualities));
@@ -6020,23 +6020,23 @@ var $author$project$Practice$setLevel = F3(
 			case 0:
 				return _Utils_update(
 					mix,
-					{aY: v});
+					{a0: v});
 			case 1:
 				return _Utils_update(
 					mix,
-					{Z: v});
+					{ab: v});
 			case 2:
 				return _Utils_update(
 					mix,
-					{a_: v});
+					{a2: v});
 			case 3:
 				return _Utils_update(
 					mix,
-					{aZ: v});
+					{a1: v});
 			default:
 				return _Utils_update(
 					mix,
-					{a1: v});
+					{a5: v});
 		}
 	});
 var $author$project$Practice$Modern = 1;
@@ -6049,7 +6049,7 @@ var $author$project$Practice$styleFromId = function (id) {
 			$elm$core$List$filter,
 			function (s) {
 				return _Utils_eq(
-					$author$project$Practice$styleInfo(s).aj,
+					$author$project$Practice$styleInfo(s).an,
 					id);
 			},
 			$author$project$Practice$styles));
@@ -6125,7 +6125,7 @@ var $author$project$Practice$fromQuery = F2(
 						m,
 						$author$project$Practice$channels);
 				}(
-					{Z: b, aY: a, aZ: d, a_: c, a1: e});
+					{ab: b, a0: a, a1: d, a2: c, a5: e});
 			} else {
 				return $author$project$Practice$defaultMix;
 			}
@@ -6164,7 +6164,7 @@ var $author$project$Practice$fromQuery = F2(
 			$elm$core$Maybe$Just('1')) || A2(
 			$elm$core$List$any,
 			function (b) {
-				return !$author$project$Practice$qualInfo(b.h).aK;
+				return !$author$project$Practice$qualInfo(b.h).aO;
 			},
 			A2($elm$core$Maybe$withDefault, _List_Nil, custom));
 		var _v0 = function () {
@@ -6174,8 +6174,8 @@ var $author$project$Practice$fromQuery = F2(
 			if (!_v1.a.$) {
 				var p = _v1.a.a;
 				return _Utils_Tuple2(
-					$author$project$Practice$FromPreset(p.aj),
-					A3($author$project$Practice$barsFromPreset, moreOpen, p.aj, key));
+					$author$project$Practice$FromPreset(p.an),
+					A3($author$project$Practice$barsFromPreset, moreOpen, p.an, key));
 			} else {
 				if (!_v1.b.$) {
 					var _v2 = _v1.a;
@@ -6194,13 +6194,13 @@ var $author$project$Practice$fromQuery = F2(
 			_Utils_update(
 				model,
 				{
-					f: bars,
-					z: A4(_int, 'bpm', 40, 200, info.z),
+					g: bars,
+					A: A4(_int, 'bpm', 40, 200, info.A),
 					u: (style === 2) ? info.u : A4(_int, 'feel', 0, 100, info.u),
-					bf: key,
-					ae: mix,
+					bk: key,
+					ah: mix,
 					D: moreOpen,
-					M: source,
+					N: source,
 					F: style
 				}));
 	});
@@ -6259,6 +6259,15 @@ var $author$project$Main$clampIndex = F2(
 	});
 var $author$project$Main$clampString = function (n) {
 	return A2($elm$core$Basics$clamp, 1, n);
+};
+var $elm$core$Basics$ge = _Utils_ge;
+var $author$project$Main$degreeFromSlug = function (str) {
+	return A2(
+		$elm$core$Maybe$andThen,
+		function (d) {
+			return ((d >= 1) && (d <= 7)) ? $elm$core$Maybe$Just(d - 1) : $elm$core$Maybe$Nothing;
+		},
+		$elm$core$String$toInt(str));
 };
 var $author$project$Main$focusFromSlug = function (str) {
 	var _v0 = A2(
@@ -6896,7 +6905,6 @@ var $author$project$Main$scaleFromSlug = function (str) {
 var $author$project$Main$StringTrio = function (a) {
 	return {$: 1, a: a};
 };
-var $elm$core$Basics$ge = _Utils_ge;
 var $author$project$Main$stringSetFromSlug = function (s) {
 	if (s === 'all') {
 		return $elm$core$Maybe$Just($author$project$Main$AllStrings);
@@ -6931,7 +6939,7 @@ var $author$project$Main$neckFromSlug = function (str) {
 					$elm$core$Maybe$map2,
 					F2(
 						function (root, scale) {
-							return {g: root, a: scale, B: $author$project$Main$AllStrings};
+							return {O: $elm$core$Maybe$Nothing, d: root, a: scale, z: $author$project$Main$AllStrings};
 						}),
 					$author$project$Main$rootFromSlug(r),
 					$author$project$Main$scaleFromSlug(sc));
@@ -6941,16 +6949,30 @@ var $author$project$Main$neckFromSlug = function (str) {
 					var _v2 = _v0.b;
 					var sc = _v2.a;
 					var _v3 = _v2.b;
-					var set = _v3.a;
-					return A4(
+					var extra = _v3.a;
+					return A2($elm$core$String$startsWith, 'd', extra) ? A4(
 						$elm$core$Maybe$map3,
 						F3(
-							function (root, scale, stringSet) {
-								return {g: root, a: scale, B: stringSet};
+							function (root, scale, degree) {
+								return {
+									O: $elm$core$Maybe$Just(degree),
+									d: root,
+									a: scale,
+									z: $author$project$Main$AllStrings
+								};
 							}),
 						$author$project$Main$rootFromSlug(r),
 						$author$project$Main$scaleFromSlug(sc),
-						$author$project$Main$stringSetFromSlug(set));
+						$author$project$Main$degreeFromSlug(
+							A2($elm$core$String$dropLeft, 1, extra))) : A4(
+						$elm$core$Maybe$map3,
+						F3(
+							function (root, scale, stringSet) {
+								return {O: $elm$core$Maybe$Nothing, d: root, a: scale, z: stringSet};
+							}),
+						$author$project$Main$rootFromSlug(r),
+						$author$project$Main$scaleFromSlug(sc),
+						$author$project$Main$stringSetFromSlug(extra));
 				} else {
 					break _v0$2;
 				}
@@ -6975,9 +6997,27 @@ var $author$project$Main$normalizeNeck = F2(
 		return _Utils_update(
 			neck,
 			{
-				B: A2($author$project$Main$normalizeSet, n, neck.B)
+				z: A2($author$project$Main$normalizeSet, n, neck.z)
 			});
 	});
+var $author$project$Main$ChordTonesTab = 2;
+var $author$project$Main$ChordsTab = 1;
+var $author$project$Main$NotesTab = 3;
+var $author$project$Main$ScalesTab = 0;
+var $author$project$Main$pickerTabFromSlug = function (slug) {
+	switch (slug) {
+		case 'scales':
+			return $elm$core$Maybe$Just(0);
+		case 'chords':
+			return $elm$core$Maybe$Just(1);
+		case 'chord-tones':
+			return $elm$core$Maybe$Just(2);
+		case 'notes':
+			return $elm$core$Maybe$Just(3);
+		default:
+			return $elm$core$Maybe$Nothing;
+	}
+};
 var $author$project$Main$standardTuning = {
 	r: 'Standard',
 	m: 'standard',
@@ -7254,7 +7294,7 @@ var $author$project$Main$parseUrl = function (url) {
 		A2(
 			$elm$core$String$split,
 			'&',
-			A2($elm$core$Maybe$withDefault, '', url.a4)));
+			A2($elm$core$Maybe$withDefault, '', url.a9)));
 	var lookup = function (k) {
 		return A2(
 			$elm$core$Maybe$map,
@@ -7283,15 +7323,19 @@ var $author$project$Main$parseUrl = function (url) {
 			$author$project$Main$stringSetFromSlug,
 			lookup('strings')));
 	var single = {
-		g: A2(
+		O: A2(
+			$elm$core$Maybe$andThen,
+			$author$project$Main$degreeFromSlug,
+			lookup('degree')),
+		d: A2(
 			$elm$core$Maybe$withDefault,
-			$author$project$Main$defaultNeck.g,
+			$author$project$Main$defaultNeck.d,
 			A2(
 				$elm$core$Maybe$andThen,
 				$author$project$Main$rootFromSlug,
 				lookup('root'))),
 		a: scale,
-		B: stringSet
+		z: stringSet
 	};
 	var tuning = A2(
 		$elm$core$Maybe$withDefault,
@@ -7304,7 +7348,7 @@ var $author$project$Main$parseUrl = function (url) {
 	var legacyRoots = A2(
 		$elm$core$List$map,
 		function (r) {
-			return {g: r, a: scale, B: stringSet};
+			return {O: $elm$core$Maybe$Nothing, d: r, a: scale, z: stringSet};
 		},
 		A2(
 			$elm$core$Maybe$withDefault,
@@ -7341,7 +7385,7 @@ var $author$project$Main$parseUrl = function (url) {
 		}
 	}();
 	return {
-		k: A2(
+		j: A2(
 			$author$project$Main$clampIndex,
 			necks,
 			A2(
@@ -7351,7 +7395,7 @@ var $author$project$Main$parseUrl = function (url) {
 					$elm$core$Maybe$andThen,
 					$elm$core$String$toInt,
 					lookup('active')))),
-		I: _Utils_eq(
+		J: _Utils_eq(
 			lookup('degrees'),
 			$elm$core$Maybe$Just('1')),
 		v: A2(
@@ -7361,11 +7405,11 @@ var $author$project$Main$parseUrl = function (url) {
 				$elm$core$Maybe$andThen,
 				$author$project$Main$focusFromSlug,
 				lookup('focus'))),
-		d: A2(
+		e: A2(
 			$elm$core$List$map,
 			$author$project$Main$normalizeNeck(strings),
 			necks),
-		bi: function () {
+		bn: function () {
 			var _v0 = lookup('options');
 			_v0$2:
 			while (true) {
@@ -7384,10 +7428,14 @@ var $author$project$Main$parseUrl = function (url) {
 			}
 			return $elm$core$Maybe$Nothing;
 		}(),
-		j: _Utils_eq(
+		H: A2(
+			$elm$core$Maybe$andThen,
+			$author$project$Main$pickerTabFromSlug,
+			lookup('tab')),
+		k: _Utils_eq(
 			lookup('practice'),
 			$elm$core$Maybe$Just('1')),
-		a4: pairs,
+		a9: pairs,
 		s: _Utils_eq(
 			lookup('shading'),
 			$elm$core$Maybe$Just('off')) ? 2 : (_Utils_eq(
@@ -7401,15 +7449,11 @@ var $author$project$Main$parseUrl = function (url) {
 				$elm$core$String$toInt,
 				lookup('string'))),
 		b: tuning,
-		S: _Utils_eq(
+		W: _Utils_eq(
 			lookup('cols'),
 			$elm$core$Maybe$Just('2'))
 	};
 };
-var $author$project$Main$ChordTonesTab = 2;
-var $author$project$Main$ChordsTab = 1;
-var $author$project$Main$NotesTab = 3;
-var $author$project$Main$ScalesTab = 0;
 var $author$project$Main$baseScale = function (scale) {
 	if (scale.$ === 63) {
 		var base = scale.a;
@@ -7437,8 +7481,8 @@ var $author$project$Main$tabOf = function (scale) {
 };
 var $author$project$Main$init = F3(
 	function (_v0, url, key) {
-		var seed = _v0.bx;
-		var width = _v0.bF;
+		var seed = _v0.bC;
+		var width = _v0.bK;
 		var state = $author$project$Main$parseUrl(url);
 		var compact = _Utils_cmp(width, $author$project$Main$compactWidth) < 0;
 		var activeScale = A2(
@@ -7450,46 +7494,49 @@ var $author$project$Main$init = F3(
 					return $.a;
 				},
 				$elm$core$List$head(
-					A2($elm$core$List$drop, state.k, state.d))));
+					A2($elm$core$List$drop, state.j, state.e))));
 		return _Utils_Tuple2(
 			{
-				k: state.k,
-				T: compact,
-				I: state.I,
-				U: $elm$core$Maybe$Nothing,
-				v: state.v,
-				bf: key,
-				d: state.d,
-				au: $author$project$Main$tabOf(activeScale),
-				Y: A2($author$project$Practice$init, seed, state.a4),
 				j: state.j,
-				ac: (!compact) && (!state.j),
+				S: compact,
+				J: state.J,
+				X: $elm$core$Maybe$Nothing,
+				v: state.v,
+				bk: key,
+				e: state.e,
+				H: A2(
+					$elm$core$Maybe$withDefault,
+					$author$project$Main$tabOf(activeScale),
+					state.H),
+				aa: A2($author$project$Practice$init, seed, state.a9),
+				k: state.k,
+				P: (!compact) && (!state.k),
 				s: state.s,
 				y: state.y,
 				b: state.b,
-				al: false,
-				S: state.S,
-				H: A2(
+				aq: false,
+				W: state.W,
+				I: A2(
 					$elm$core$Maybe$withDefault,
-					A2($author$project$Main$optionsByDefault, compact, state.j),
-					state.bi),
-				aJ: false
+					A2($author$project$Main$optionsByDefault, compact, state.k),
+					state.bn),
+				aN: false
 			},
 			$elm$core$Platform$Cmd$none);
 	});
 var $elm$json$Json$Decode$int = _Json_decodeInt;
-var $author$project$Main$DragEnd = {$: 21};
+var $author$project$Main$DragEnd = {$: 22};
 var $author$project$Main$DragMove = function (a) {
-	return {$: 20, a: a};
+	return {$: 21, a: a};
 };
 var $author$project$Main$PracticeMsg = function (a) {
-	return {$: 28, a: a};
+	return {$: 29, a: a};
 };
 var $author$project$Main$WakeLockChanged = function (a) {
-	return {$: 25, a: a};
+	return {$: 26, a: a};
 };
 var $author$project$Main$WindowResized = function (a) {
-	return {$: 16, a: a};
+	return {$: 17, a: a};
 };
 var $elm$core$Platform$Sub$batch = _Platform_batch;
 var $elm$json$Json$Decode$float = _Json_decodeFloat;
@@ -7503,7 +7550,7 @@ var $elm$browser$Browser$Events$MySub = F3(
 	});
 var $elm$browser$Browser$Events$State = F2(
 	function (subs, pids) {
-		return {b6: pids, ck: subs};
+		return {cb: pids, cp: subs};
 	});
 var $elm$browser$Browser$Events$init = $elm$core$Task$succeed(
 	A2($elm$browser$Browser$Events$State, _List_Nil, $elm$core$Dict$empty));
@@ -7612,7 +7659,7 @@ var $elm$core$Dict$merge = F6(
 	});
 var $elm$browser$Browser$Events$Event = F2(
 	function (key, event) {
-		return {bQ: event, bf: key};
+		return {bV: event, bk: key};
 	});
 var $elm$core$Platform$sendToSelf = _Platform_sendToSelf;
 var $elm$browser$Browser$Events$spawn = F3(
@@ -7687,7 +7734,7 @@ var $elm$browser$Browser$Events$onEffects = F3(
 			stepLeft,
 			stepBoth,
 			stepRight,
-			state.b6,
+			state.cb,
 			$elm$core$Dict$fromList(newSubs),
 			_Utils_Tuple3(_List_Nil, $elm$core$Dict$empty, _List_Nil));
 		var deadPids = _v0.a;
@@ -7715,8 +7762,8 @@ var $elm$browser$Browser$Events$onEffects = F3(
 	});
 var $elm$browser$Browser$Events$onSelfMsg = F3(
 	function (router, _v0, state) {
-		var event = _v0.bQ;
-		var key = _v0.bf;
+		var event = _v0.bV;
+		var key = _v0.bk;
 		var toMessage = function (_v2) {
 			var subKey = _v2.a;
 			var _v3 = _v2.b;
@@ -7725,7 +7772,7 @@ var $elm$browser$Browser$Events$onSelfMsg = F3(
 			var decoder = _v3.c;
 			return _Utils_eq(subKey, key) ? A2(_Browser_decodeEvent, decoder, event) : $elm$core$Maybe$Nothing;
 		};
-		var messages = A2($elm$core$List$filterMap, toMessage, state.ck);
+		var messages = A2($elm$core$List$filterMap, toMessage, state.cp);
 		return A2(
 			$elm$core$Task$andThen,
 			function (_v1) {
@@ -7885,14 +7932,14 @@ var $author$project$Main$subscriptions = function (model) {
 				A2(
 				$elm$core$Platform$Sub$map,
 				$author$project$Main$PracticeMsg,
-				A2($author$project$Practice$subscriptions, model.j, model.Y)),
+				A2($author$project$Practice$subscriptions, model.k, model.aa)),
 				$elm$browser$Browser$Events$onResize(
 				F2(
 					function (w, _v0) {
 						return $author$project$Main$WindowResized(w);
 					})),
 				function () {
-				var _v1 = model.U;
+				var _v1 = model.X;
 				if (!_v1.$) {
 					return $elm$core$Platform$Sub$batch(
 						_List_fromArray(
@@ -7915,8 +7962,8 @@ var $author$project$Main$activeNeck = function (model) {
 		$elm$core$List$head(
 			A2(
 				$elm$core$List$drop,
-				A2($author$project$Main$clampIndex, model.d, model.k),
-				model.d)));
+				A2($author$project$Main$clampIndex, model.e, model.j),
+				model.e)));
 };
 var $author$project$Practice$queryKeys = _List_fromArray(
 	['band', 'bpm', 'feel', 'key', 'chart', 'more', 'mix']);
@@ -7960,7 +8007,7 @@ var $elm$json$Json$Encode$list = F2(
 var $author$project$Practice$encodeBand = function (model) {
 	var fader = function (c) {
 		return $elm$json$Json$Encode$float(
-			A2($author$project$Practice$level, c, model.ae) / 100);
+			A2($author$project$Practice$level, c, model.ah) / 100);
 	};
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
@@ -7968,10 +8015,10 @@ var $author$project$Practice$encodeBand = function (model) {
 				_Utils_Tuple2(
 				'style',
 				$elm$json$Json$Encode$string(
-					$author$project$Practice$styleInfo(model.F).aj)),
+					$author$project$Practice$styleInfo(model.F).an)),
 				_Utils_Tuple2(
 				'bpm',
-				$elm$json$Json$Encode$int(model.z)),
+				$elm$json$Json$Encode$int(model.A)),
 				_Utils_Tuple2(
 				'feel',
 				$elm$json$Json$Encode$int(model.u)),
@@ -7985,14 +8032,14 @@ var $author$project$Practice$encodeBand = function (model) {
 								[
 									_Utils_Tuple2(
 									'root',
-									$elm$json$Json$Encode$int(b.g)),
+									$elm$json$Json$Encode$int(b.d)),
 									_Utils_Tuple2(
 									'q',
 									$elm$json$Json$Encode$string(
-										$author$project$Practice$qualInfo(b.h).aj))
+										$author$project$Practice$qualInfo(b.h).an))
 								]));
 					},
-					model.f)),
+					model.g)),
 				_Utils_Tuple2(
 				'mix',
 				$elm$json$Json$Encode$object(
@@ -8021,8 +8068,8 @@ var $author$project$Practice$tellBand = F2(
 		var heardBy = function (m) {
 			return _Utils_Tuple3(
 				m.F,
-				_Utils_Tuple3(m.z, m.u, m.bf),
-				_Utils_Tuple3(m.M, m.f, m.ae));
+				_Utils_Tuple3(m.A, m.u, m.bk),
+				_Utils_Tuple3(m.N, m.g, m.ah));
 		};
 		return (!_Utils_eq(
 			heardBy(after),
@@ -8053,12 +8100,12 @@ var $author$project$Practice$keySlug = function (pc) {
 };
 var $author$project$Practice$chordSlug = function (b) {
 	return _Utils_ap(
-		$author$project$Practice$keySlug(b.g),
+		$author$project$Practice$keySlug(b.d),
 		(!b.h) ? '' : A3(
 			$elm$core$String$replace,
 			'#',
 			's',
-			$author$project$Practice$qualInfo(b.h).aj));
+			$author$project$Practice$qualInfo(b.h).an));
 };
 var $author$project$Practice$toQuery = function (model) {
 	var when = F2(
@@ -8071,14 +8118,14 @@ var $author$project$Practice$toQuery = function (model) {
 		A2(
 			when,
 			model.F !== 2,
-			_Utils_Tuple2('band', info.aj)),
+			_Utils_Tuple2('band', info.an)),
 		_Utils_ap(
 			A2(
 				when,
-				!_Utils_eq(model.z, info.z),
+				!_Utils_eq(model.A, info.A),
 				_Utils_Tuple2(
 					'bpm',
-					$elm$core$String$fromInt(model.z))),
+					$elm$core$String$fromInt(model.A))),
 			_Utils_ap(
 				A2(
 					when,
@@ -8089,20 +8136,20 @@ var $author$project$Practice$toQuery = function (model) {
 				_Utils_ap(
 					A2(
 						when,
-						!(!model.bf),
+						!(!model.bk),
 						_Utils_Tuple2(
 							'key',
-							$author$project$Practice$keySlug(model.bf))),
+							$author$project$Practice$keySlug(model.bk))),
 					_Utils_ap(
 						A2(
 							when,
 							!_Utils_eq(
-								model.M,
+								model.N,
 								$author$project$Practice$FromPreset($author$project$Practice$defaultPreset)),
 							_Utils_Tuple2(
 								'chart',
 								function () {
-									var _v0 = model.M;
+									var _v0 = model.N;
 									if (!_v0.$) {
 										var id = _v0.a;
 										return id;
@@ -8110,7 +8157,7 @@ var $author$project$Practice$toQuery = function (model) {
 										return A2(
 											$elm$core$String$join,
 											'-',
-											A2($elm$core$List$map, $author$project$Practice$chordSlug, model.f));
+											A2($elm$core$List$map, $author$project$Practice$chordSlug, model.g));
 									}
 								}())),
 						_Utils_ap(
@@ -8120,7 +8167,7 @@ var $author$project$Practice$toQuery = function (model) {
 								_Utils_Tuple2('more', '1')),
 							A2(
 								when,
-								!_Utils_eq(model.ae, $author$project$Practice$defaultMix),
+								!_Utils_eq(model.ah, $author$project$Practice$defaultMix),
 								_Utils_Tuple2(
 									'mix',
 									A2(
@@ -8131,7 +8178,7 @@ var $author$project$Practice$toQuery = function (model) {
 											function (_v1) {
 												var c = _v1.a;
 												return $elm$core$String$fromInt(
-													A2($author$project$Practice$level, c, model.ae));
+													A2($author$project$Practice$level, c, model.ah));
 											},
 											$author$project$Practice$channels))))))))));
 };
@@ -8315,14 +8362,14 @@ var $elm$browser$Browser$Navigation$load = _Browser_load;
 var $elm$core$Platform$Cmd$map = _Platform_map;
 var $author$project$Main$mapActive = F2(
 	function (f, model) {
-		var i = A2($author$project$Main$clampIndex, model.d, model.k);
+		var i = A2($author$project$Main$clampIndex, model.e, model.j);
 		return A2(
 			$elm$core$List$indexedMap,
 			F2(
 				function (j, neck) {
 					return _Utils_eq(j, i) ? f(neck) : neck;
 				}),
-			model.d);
+			model.e);
 	});
 var $elm$core$Tuple$mapSecond = F2(
 	function (func, _v0) {
@@ -8510,7 +8557,7 @@ var $elm$core$String$concat = function (strings) {
 	return A2($elm$core$String$join, '', strings);
 };
 var $author$project$Main$hasStringSet = function (neck) {
-	return $author$project$Main$isTriad(neck.a) && (!_Utils_eq(neck.B, $author$project$Main$AllStrings));
+	return $author$project$Main$isTriad(neck.a) && (!_Utils_eq(neck.z, $author$project$Main$AllStrings));
 };
 var $author$project$Main$intervalDigit = function (i) {
 	return A3($elm$core$String$slice, i, i + 1, '0123456789ab');
@@ -8668,6 +8715,28 @@ var $author$project$Main$scaleSlug = function (s) {
 				A2($elm$core$List$map, $author$project$Main$intervalDigit, intervals)));
 	}
 };
+var $author$project$Main$dedupeInts = function (xs) {
+	return A3(
+		$elm$core$List$foldr,
+		F2(
+			function (x, acc) {
+				return A2($elm$core$List$member, x, acc) ? acc : A2($elm$core$List$cons, x, acc);
+			}),
+		_List_Nil,
+		$elm$core$List$sort(
+			A2(
+				$elm$core$List$map,
+				$elm$core$Basics$modBy(12),
+				xs)));
+};
+var $author$project$Main$hasDegreeChords = function (scale) {
+	return (!$author$project$Main$tabOf(scale)) && ($elm$core$List$length(
+		$author$project$Main$dedupeInts(
+			$author$project$Main$scaleIntervals(scale))) === 7);
+};
+var $author$project$Main$shownDegree = function (neck) {
+	return $author$project$Main$hasDegreeChords(neck.a) ? neck.O : $elm$core$Maybe$Nothing;
+};
 var $author$project$Main$stringSetSlug = function (set) {
 	if (!set.$) {
 		return 'all';
@@ -8684,23 +8753,51 @@ var $author$project$Main$stringSetSlug = function (set) {
 	}
 };
 var $author$project$Main$triadStrings = function (neck) {
-	return $author$project$Main$hasStringSet(neck) ? ('.' + $author$project$Main$stringSetSlug(neck.B)) : '';
+	return $author$project$Main$hasStringSet(neck) ? ('.' + $author$project$Main$stringSetSlug(neck.z)) : '';
 };
 var $author$project$Main$neckSlug = function (neck) {
-	return $author$project$Main$rootSlug(neck.g) + ('.' + ($author$project$Main$scaleSlug(neck.a) + $author$project$Main$triadStrings(neck)));
+	return $author$project$Main$rootSlug(neck.d) + ('.' + ($author$project$Main$scaleSlug(neck.a) + ($author$project$Main$triadStrings(neck) + function () {
+		var _v0 = $author$project$Main$shownDegree(neck);
+		if (!_v0.$) {
+			var d = _v0.a;
+			return '.d' + $elm$core$String$fromInt(d + 1);
+		} else {
+			return '';
+		}
+	}())));
+};
+var $author$project$Main$pickerTabSlug = function (tab) {
+	switch (tab) {
+		case 0:
+			return 'scales';
+		case 1:
+			return 'chords';
+		case 2:
+			return 'chord-tones';
+		default:
+			return 'notes';
+	}
 };
 var $author$project$Main$modelUrl = function (model) {
 	var base = function () {
-		var _v5 = model.d;
+		var _v5 = model.e;
 		if (_v5.b && (!_v5.b.b)) {
 			var neck = _v5.a;
-			return '?root=' + ($author$project$Main$rootSlug(neck.g) + ('&scale=' + ($author$project$Main$scaleSlug(neck.a) + ($author$project$Main$hasStringSet(neck) ? ('&strings=' + $author$project$Main$stringSetSlug(neck.B)) : ''))));
+			return '?root=' + ($author$project$Main$rootSlug(neck.d) + ('&scale=' + ($author$project$Main$scaleSlug(neck.a) + (($author$project$Main$hasStringSet(neck) ? ('&strings=' + $author$project$Main$stringSetSlug(neck.z)) : '') + function () {
+				var _v6 = $author$project$Main$shownDegree(neck);
+				if (!_v6.$) {
+					var d = _v6.a;
+					return '&degree=' + $elm$core$String$fromInt(d + 1);
+				} else {
+					return '';
+				}
+			}()))));
 		} else {
 			var necks = _v5;
 			return '?necks=' + (A2(
 				$elm$core$String$join,
 				',',
-				A2($elm$core$List$map, $author$project$Main$neckSlug, necks)) + ((!model.k) ? '' : ('&active=' + $elm$core$String$fromInt(model.k))));
+				A2($elm$core$List$map, $author$project$Main$neckSlug, necks)) + ((!model.j) ? '' : ('&active=' + $elm$core$String$fromInt(model.j))));
 		}
 	}();
 	var withTuning = _Utils_eq(model.b.m, $author$project$Main$standardTuning.m) ? base : (base + ('&tuning=' + model.b.m));
@@ -8735,14 +8832,18 @@ var $author$project$Main$modelUrl = function (model) {
 				return withString + '&shading=off';
 		}
 	}();
-	var withDegrees = model.I ? (withMono + '&degrees=1') : withMono;
-	var withColumns = model.S ? (withDegrees + '&cols=2') : withDegrees;
+	var withDegrees = model.J ? (withMono + '&degrees=1') : withMono;
+	var withColumns = model.W ? (withDegrees + '&cols=2') : withDegrees;
 	var withOptions = _Utils_eq(
+		model.I,
+		A2($author$project$Main$optionsByDefault, model.S, model.k)) ? withColumns : (model.I ? (withColumns + '&options=1') : (withColumns + '&options=0'));
+	var withPractice = model.k ? (withOptions + '&practice=1') : withOptions;
+	var withTab = (model.P && (!_Utils_eq(
 		model.H,
-		A2($author$project$Main$optionsByDefault, model.T, model.j)) ? withColumns : (model.H ? (withColumns + '&options=1') : (withColumns + '&options=0'));
-	var withPractice = model.j ? (withOptions + '&practice=1') : withOptions;
+		$author$project$Main$tabOf(
+			$author$project$Main$activeNeck(model).a)))) ? (withPractice + ('&tab=' + $author$project$Main$pickerTabSlug(model.H))) : withPractice;
 	return _Utils_ap(
-		withPractice,
+		withTab,
 		$elm$core$String$concat(
 			A2(
 				$elm$core$List$map,
@@ -8751,7 +8852,7 @@ var $author$project$Main$modelUrl = function (model) {
 					var v = _v0.b;
 					return '&' + (k + ('=' + v));
 				},
-				$author$project$Practice$toQuery(model.Y))));
+				$author$project$Practice$toQuery(model.aa))));
 };
 var $elm$browser$Browser$Navigation$replaceUrl = _Browser_replaceUrl;
 var $author$project$Main$sync = function (model) {
@@ -8759,7 +8860,7 @@ var $author$project$Main$sync = function (model) {
 		model,
 		A2(
 			$elm$browser$Browser$Navigation$replaceUrl,
-			model.bf,
+			model.bk,
 			$author$project$Main$modelUrl(model)));
 };
 var $elm$url$Url$addPort = F2(
@@ -8784,7 +8885,7 @@ var $elm$url$Url$addPrefixed = F3(
 	});
 var $elm$url$Url$toString = function (url) {
 	var http = function () {
-		var _v0 = url.ca;
+		var _v0 = url.cf;
 		if (!_v0) {
 			return 'http://';
 		} else {
@@ -8794,17 +8895,17 @@ var $elm$url$Url$toString = function (url) {
 	return A3(
 		$elm$url$Url$addPrefixed,
 		'#',
-		url.bR,
+		url.bW,
 		A3(
 			$elm$url$Url$addPrefixed,
 			'?',
-			url.a4,
+			url.a9,
 			_Utils_ap(
 				A2(
 					$elm$url$Url$addPort,
-					url.b7,
-					_Utils_ap(http, url.bX)),
-				url.b5)));
+					url.cc,
+					_Utils_ap(http, url.b0)),
+				url.ca)));
 };
 var $author$project$Main$toggleIntervalShaped = F2(
 	function (interval, scale) {
@@ -8839,12 +8940,12 @@ var $author$project$Practice$currentBarAt = F2(
 	function (i, model) {
 		return A2(
 			$elm$core$Maybe$withDefault,
-			{h: 0, g: model.bf},
-			A2($author$project$Practice$getAt, i, model.f));
+			{h: 0, d: model.bk},
+			A2($author$project$Practice$getAt, i, model.g));
 	});
 var $author$project$Practice$openMoreIfNeeded = function (model) {
 	return $author$project$Practice$qualInfo(
-		A2($author$project$Practice$currentBarAt, model.N, model).h).aK ? model : _Utils_update(
+		A2($author$project$Practice$currentBarAt, model.Q, model).h).aO ? model : _Utils_update(
 		model,
 		{D: true});
 };
@@ -8916,24 +9017,24 @@ var $author$project$Practice$chordTones = function (bar) {
 		$elm$core$List$cons,
 		0,
 		_Utils_ap(
-			(info.ap === 3) ? _List_Nil : _List_fromArray(
+			(info.au === 3) ? _List_Nil : _List_fromArray(
 				[7]),
 			A2(
 				$elm$core$List$map,
 				$elm$core$Basics$modBy(12),
-				info.df)));
+				info.cs)));
 	return $elm$core$Dict$fromList(
 		A2(
 			$elm$core$List$map,
 			function (d) {
 				return _Utils_Tuple2(
-					A2($elm$core$Basics$modBy, 12, bar.g + d),
-					A2($author$project$Practice$toneName, info.ap, d));
+					A2($elm$core$Basics$modBy, 12, bar.d + d),
+					A2($author$project$Practice$toneName, info.au, d));
 			},
 			offsets));
 };
 var $author$project$Practice$currentIndex = function (model) {
-	var _v0 = _Utils_Tuple2(model.X, model.av);
+	var _v0 = _Utils_Tuple2(model._, model.az);
 	if (_v0.a && (!_v0.b.$)) {
 		var ph = _v0.b.a;
 		return A2(
@@ -8941,20 +9042,20 @@ var $author$project$Practice$currentIndex = function (model) {
 			A2(
 				$elm$core$Basics$max,
 				1,
-				$elm$core$List$length(model.f)),
-			ph.bo);
+				$elm$core$List$length(model.g)),
+			ph.bt);
 	} else {
-		return model.N;
+		return model.Q;
 	}
 };
 var $author$project$Practice$currentBar = function (model) {
 	return A2(
 		$elm$core$Maybe$withDefault,
-		{h: 2, g: model.bf},
+		{h: 2, d: model.bk},
 		A2(
 			$author$project$Practice$getAt,
 			$author$project$Practice$currentIndex(model),
-			model.f));
+			model.g));
 };
 var $elm$core$Dict$member = F2(
 	function (key, dict) {
@@ -8967,13 +9068,13 @@ var $elm$core$Dict$member = F2(
 	});
 var $author$project$Practice$roleOf = F2(
 	function (model, pc) {
-		var k = model.bf;
+		var k = model.bk;
 		var minorKey = A2(
 			$elm$core$List$any,
 			function (b) {
-				return _Utils_eq(b.g, k) && ($author$project$Practice$fam(b.h) === 1);
+				return _Utils_eq(b.d, k) && ($author$project$Practice$fam(b.h) === 1);
 			},
-			model.f);
+			model.g);
 		var scale = minorKey ? _List_fromArray(
 			[0, 2, 3, 5, 7, 8, 10, 11]) : _List_fromArray(
 			[0, 2, 4, 5, 7, 9, 11]);
@@ -9024,8 +9125,8 @@ var $author$project$Practice$fromBand = F2(
 							_Utils_update(
 								model,
 								{
-									av: $elm$core$Maybe$Nothing,
-									X: A2(
+									az: $elm$core$Maybe$Nothing,
+									_: A2(
 										$elm$core$Result$withDefault,
 										false,
 										A2(field, 'on', $elm$json$Json$Decode$bool))
@@ -9042,8 +9143,8 @@ var $author$project$Practice$fromBand = F2(
 								_Utils_update(
 									model,
 									{
-										av: $elm$core$Maybe$Just(
-											{bo: bar, bb: beat})
+										az: $elm$core$Maybe$Just(
+											{bt: bar, bg: beat})
 									}),
 								$elm$core$Platform$Cmd$none);
 						} else {
@@ -9054,11 +9155,11 @@ var $author$project$Practice$fromBand = F2(
 							_Utils_update(
 								model,
 								{
-									aL: A2(
+									aP: A2(
 										$elm$core$Result$withDefault,
 										'',
 										A2(field, 'message', $elm$json$Json$Decode$string)),
-									ad: A2(
+									ag: A2(
 										$elm$core$Result$withDefault,
 										false,
 										A2(field, 'on', $elm$json$Json$Decode$bool))
@@ -9069,7 +9170,7 @@ var $author$project$Practice$fromBand = F2(
 							A2(
 								$elm$core$Maybe$map,
 								$author$project$Practice$roleOf(model),
-								model.aq),
+								model.av),
 							$elm$core$Maybe$Just(3));
 						var heard = A2(
 							$elm$core$Maybe$andThen,
@@ -9087,16 +9188,16 @@ var $author$project$Practice$fromBand = F2(
 						return (wasOut && (!isOut)) ? _Utils_Tuple2(
 							_Utils_update(
 								model,
-								{aq: heard, a2: true, aQ: model.aQ + 1}),
+								{av: heard, a6: true, aU: model.aU + 1}),
 							A2(
 								$elm$core$Task$perform,
 								function (_v2) {
-									return $author$project$Practice$MissExpired(model.aQ + 1);
+									return $author$project$Practice$MissExpired(model.aU + 1);
 								},
 								$elm$core$Process$sleep(150))) : _Utils_Tuple2(
 							_Utils_update(
 								model,
-								{aq: heard}),
+								{av: heard}),
 							$elm$core$Platform$Cmd$none);
 					default:
 						break _v0$4;
@@ -9261,7 +9362,7 @@ var $elm$core$Array$length = function (_v0) {
 	return len;
 };
 var $author$project$Practice$majorPalette = {
-	aA: $elm$core$Array$fromList(
+	aE: $elm$core$Array$fromList(
 		_List_fromArray(
 			[
 				{
@@ -9409,7 +9510,7 @@ var $author$project$Practice$majorPalette = {
 					])
 			}
 			])),
-	bh: $elm$core$Dict$fromList(
+	bm: $elm$core$Dict$fromList(
 		_List_fromArray(
 			[
 				_Utils_Tuple2(
@@ -9466,7 +9567,7 @@ var $author$project$Practice$maxVariety = function (n) {
 	return A2(
 		$elm$core$Basics$min,
 		n,
-		$elm$core$Array$length($author$project$Practice$majorPalette.aA));
+		$elm$core$Array$length($author$project$Practice$majorPalette.aE));
 };
 var $elm$core$Set$member = F2(
 	function (key, _v0) {
@@ -9474,7 +9575,7 @@ var $elm$core$Set$member = F2(
 		return A2($elm$core$Dict$member, key, dict);
 	});
 var $author$project$Practice$minorPalette = {
-	aA: $elm$core$Array$fromList(
+	aE: $elm$core$Array$fromList(
 		_List_fromArray(
 			[
 				{
@@ -9586,7 +9687,7 @@ var $author$project$Practice$minorPalette = {
 					])
 			}
 			])),
-	bh: $elm$core$Dict$fromList(
+	bm: $elm$core$Dict$fromList(
 		_List_fromArray(
 			[
 				_Utils_Tuple2(
@@ -9798,7 +9899,7 @@ var $author$project$Practice$writeChart = F5(
 		var s1 = _v1.b;
 		var pal = ((rMinor < 0.25) && (_Utils_cmp(
 			k,
-			$elm$core$Array$length($author$project$Practice$minorPalette.aA)) < 1)) ? $author$project$Practice$minorPalette : $author$project$Practice$majorPalette;
+			$elm$core$Array$length($author$project$Practice$minorPalette.aE)) < 1)) ? $author$project$Practice$minorPalette : $author$project$Practice$majorPalette;
 		var chordAt = function (i) {
 			return A2(
 				$elm$core$Maybe$withDefault,
@@ -9810,7 +9911,7 @@ var $author$project$Practice$writeChart = F5(
 							[0])
 						])
 				},
-				A2($elm$core$Array$get, i, pal.aA));
+				A2($elm$core$Array$get, i, pal.aE));
 		};
 		var _v2 = A3(
 			$elm$core$List$foldl,
@@ -9832,7 +9933,7 @@ var $author$project$Practice$writeChart = F5(
 			A2(
 				$elm$core$List$range,
 				1,
-				$elm$core$Array$length(pal.aA) - 1));
+				$elm$core$Array$length(pal.aE) - 1));
 		var scored = _v2.a;
 		var s2 = _v2.b;
 		var _v5 = $author$project$Practice$roll(s2);
@@ -9948,7 +10049,7 @@ var $author$project$Practice$writeChart = F5(
 											A2(
 												$elm$core$Maybe$withDefault,
 												_List_Nil,
-												A2($elm$core$Dict$get, prev, pal.bh)));
+												A2($elm$core$Dict$get, prev, pal.bm)));
 										var fresh = A2(
 											$elm$core$List$filter,
 											function (c) {
@@ -10078,7 +10179,7 @@ var $author$project$Practice$writeChart = F5(
 							$elm$core$Maybe$withDefault,
 							0,
 							A2($elm$core$Dict$get, i, quality)),
-						g: A2(
+						d: A2(
 							$elm$core$Basics$modBy,
 							12,
 							key + chordAt(i).n)
@@ -10089,16 +10190,16 @@ var $author$project$Practice$writeChart = F5(
 	});
 var $author$project$Practice$generate = F3(
 	function (n, k, model) {
-		var _v0 = A5($author$project$Practice$writeChart, n, k, model.bf, model.F, model.bx);
+		var _v0 = A5($author$project$Practice$writeChart, n, k, model.bk, model.F, model.bC);
 		var bars = _v0.a;
 		var seed = _v0.b;
 		return $author$project$Practice$clampSelected(
 			_Utils_update(
 				model,
 				{
-					f: A2($author$project$Practice$simplify, model.D, bars),
-					bx: seed,
-					M: $author$project$Practice$Generated
+					g: A2($author$project$Practice$simplify, model.D, bars),
+					bC: seed,
+					N: $author$project$Practice$Generated
 				}));
 	});
 var $elm$core$Tuple$pair = F2(
@@ -10130,7 +10231,7 @@ var $author$project$Practice$keyFit = F2(
 				F2(
 					function (i, b) {
 						var f = $author$project$Practice$fam(b.h);
-						var d = A2($elm$core$Basics$modBy, 12, b.g - k);
+						var d = A2($elm$core$Basics$modBy, 12, b.d - k);
 						var chord = (((!f) || (f === 2)) && A2(
 							$elm$core$List$member,
 							d,
@@ -10151,16 +10252,16 @@ var $author$project$Practice$followKey = function (model) {
 			function (k, _v0) {
 				var bk = _v0.a;
 				var bs = _v0.b;
-				var sc = A2($author$project$Practice$keyFit, model.f, k);
+				var sc = A2($author$project$Practice$keyFit, model.g, k);
 				return (_Utils_cmp(sc, bs) > 0) ? _Utils_Tuple2(k, sc) : _Utils_Tuple2(bk, bs);
 			}),
 		_Utils_Tuple2(
-			model.bf,
-			A2($author$project$Practice$keyFit, model.f, model.bf)),
+			model.bk,
+			A2($author$project$Practice$keyFit, model.g, model.bk)),
 		A2($elm$core$List$range, 0, 11));
 	return _Utils_update(
 		model,
-		{bf: best.a});
+		{bk: best.a});
 };
 var $author$project$Practice$setAt = F2(
 	function (i, x) {
@@ -10176,8 +10277,8 @@ var $author$project$Practice$setChord = F2(
 			_Utils_update(
 				model,
 				{
-					f: A3($author$project$Practice$setAt, model.N, bar, model.f),
-					M: $author$project$Practice$Custom
+					g: A3($author$project$Practice$setAt, model.Q, bar, model.g),
+					N: $author$project$Practice$Custom
 				}));
 	});
 var $elm$core$Set$empty = $elm$core$Dict$empty;
@@ -10215,8 +10316,8 @@ var $author$project$Practice$distinctChords = function (bars) {
 				$elm$core$List$map,
 				function (b) {
 					return _Utils_Tuple2(
-						b.g,
-						$author$project$Practice$qualInfo(b.h).aj);
+						b.d,
+						$author$project$Practice$qualInfo(b.h).an);
 				},
 				bars)));
 };
@@ -10247,45 +10348,45 @@ var $author$project$Practice$setCount = F2(
 		var n = A3($elm$core$Basics$clamp, $author$project$Practice$minBars, $author$project$Practice$maxBars, n0);
 		var last = A2(
 			$elm$core$Maybe$withDefault,
-			{h: 2, g: model.bf},
+			{h: 2, d: model.bk},
 			$elm$core$List$head(
-				$elm$core$List$reverse(model.f)));
-		return _Utils_eq(model.M, $author$project$Practice$Generated) ? A3(
+				$elm$core$List$reverse(model.g)));
+		return _Utils_eq(model.N, $author$project$Practice$Generated) ? A3(
 			$author$project$Practice$generate,
 			n,
-			$author$project$Practice$distinctChords(model.f),
+			$author$project$Practice$distinctChords(model.g),
 			model) : $author$project$Practice$clampSelected(
 			_Utils_update(
 				model,
 				{
-					f: A2(
+					g: A2(
 						$elm$core$List$take,
 						n,
 						_Utils_ap(
-							model.f,
+							model.g,
 							A2(
 								$elm$core$List$repeat,
-								n - $elm$core$List$length(model.f),
+								n - $elm$core$List$length(model.g),
 								last))),
-					M: $author$project$Practice$Custom
+					N: $author$project$Practice$Custom
 				}));
 	});
 var $author$project$Practice$setKey = F2(
 	function (k, model) {
-		var _v0 = model.M;
+		var _v0 = model.N;
 		if (!_v0.$) {
 			var id = _v0.a;
 			return _Utils_update(
 				model,
 				{
-					f: A3($author$project$Practice$barsFromPreset, model.D, id, k),
-					bf: k
+					g: A3($author$project$Practice$barsFromPreset, model.D, id, k),
+					bk: k
 				});
 		} else {
 			return _Utils_update(
 				model,
 				{
-					f: A2(
+					g: A2(
 						$author$project$Practice$simplify,
 						model.D,
 						A2(
@@ -10294,22 +10395,22 @@ var $author$project$Practice$setKey = F2(
 								return _Utils_update(
 									b,
 									{
-										g: A2($elm$core$Basics$modBy, 12, (b.g + k) - model.bf)
+										d: A2($elm$core$Basics$modBy, 12, (b.d + k) - model.bk)
 									});
 							},
-							model.f)),
-					bf: k
+							model.g)),
+					bk: k
 				});
 		}
 	});
 var $author$project$Practice$step = F2(
 	function (msg, model) {
-		var selectedBar = A2($author$project$Practice$currentBarAt, model.N, model);
+		var selectedBar = A2($author$project$Practice$currentBarAt, model.Q, model);
 		switch (msg.$) {
 			case 0:
 				return _Utils_Tuple2(
 					model,
-					model.X ? A2($author$project$Practice$command, 'stop', _List_Nil) : A2(
+					model._ ? A2($author$project$Practice$command, 'stop', _List_Nil) : A2(
 						$author$project$Practice$command,
 						'play',
 						_List_fromArray(
@@ -10324,7 +10425,7 @@ var $author$project$Practice$step = F2(
 					_Utils_update(
 						model,
 						{
-							z: $author$project$Practice$styleInfo(s).z,
+							A: $author$project$Practice$styleInfo(s).A,
 							u: $author$project$Practice$styleInfo(s).u,
 							F: s
 						}),
@@ -10335,13 +10436,13 @@ var $author$project$Practice$step = F2(
 					_Utils_update(
 						model,
 						{
-							z: A3(
+							A: A3(
 								$elm$core$Basics$clamp,
 								40,
 								200,
 								A2(
 									$elm$core$Maybe$withDefault,
-									model.z,
+									model.A,
 									$elm$core$String$toInt(v)))
 						}),
 					$elm$core$Platform$Cmd$none);
@@ -10384,8 +10485,8 @@ var $author$project$Practice$step = F2(
 							_Utils_update(
 								model,
 								{
-									f: A3($author$project$Practice$barsFromPreset, model.D, id, model.bf),
-									M: $author$project$Practice$FromPreset(id)
+									g: A3($author$project$Practice$barsFromPreset, model.D, id, model.bk),
+									N: $author$project$Practice$FromPreset(id)
 								})),
 						$elm$core$Platform$Cmd$none);
 				} else {
@@ -10401,7 +10502,7 @@ var $author$project$Practice$step = F2(
 				return _Utils_Tuple2(
 					A3(
 						$author$project$Practice$generate,
-						$elm$core$List$length(model.f),
+						$elm$core$List$length(model.g),
 						k,
 						model),
 					$elm$core$Platform$Cmd$none);
@@ -10411,7 +10512,7 @@ var $author$project$Practice$step = F2(
 					$author$project$Practice$clampSelected(
 						_Utils_update(
 							model,
-							{N: i})),
+							{Q: i})),
 					$elm$core$Platform$Cmd$none);
 			case 9:
 				var d = msg.a;
@@ -10419,7 +10520,7 @@ var $author$project$Practice$step = F2(
 					$author$project$Practice$clampSelected(
 						_Utils_update(
 							model,
-							{N: model.N + d})),
+							{Q: model.Q + d})),
 					$elm$core$Platform$Cmd$none);
 			case 10:
 				var r = msg.a;
@@ -10429,7 +10530,7 @@ var $author$project$Practice$step = F2(
 						_Utils_update(
 							selectedBar,
 							{
-								g: A2($elm$core$Basics$modBy, 12, r)
+								d: A2($elm$core$Basics$modBy, 12, r)
 							}),
 						model),
 					$elm$core$Platform$Cmd$none);
@@ -10441,7 +10542,7 @@ var $author$project$Practice$step = F2(
 						_Utils_update(
 							selectedBar,
 							{
-								g: A2($elm$core$Basics$modBy, 12, selectedBar.g + d)
+								d: A2($elm$core$Basics$modBy, 12, selectedBar.d + d)
 							}),
 						model),
 					$elm$core$Platform$Cmd$none);
@@ -10460,7 +10561,7 @@ var $author$project$Practice$step = F2(
 				var offered = A2(
 					$elm$core$List$filter,
 					function (t) {
-						return model.D || $author$project$Practice$qualInfo(t).aK;
+						return model.D || $author$project$Practice$qualInfo(t).aO;
 					},
 					$author$project$Practice$qualities);
 				var idx = function () {
@@ -10532,7 +10633,7 @@ var $author$project$Practice$step = F2(
 					_Utils_update(
 						model,
 						{
-							ae: A3(
+							ah: A3(
 								$author$project$Practice$setLevel,
 								c,
 								A3(
@@ -10543,17 +10644,17 @@ var $author$project$Practice$step = F2(
 										$elm$core$Maybe$withDefault,
 										0,
 										$elm$core$String$toInt(v))),
-								model.ae)
+								model.ah)
 						}),
 					$elm$core$Platform$Cmd$none);
 			case 17:
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{aL: ''}),
+						{aP: ''}),
 					A2(
 						$author$project$Practice$command,
-						model.ad ? 'unlisten' : 'listen',
+						model.ag ? 'unlisten' : 'listen',
 						_List_Nil));
 			case 18:
 				var value = msg.a;
@@ -10562,10 +10663,10 @@ var $author$project$Practice$step = F2(
 				return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 			default:
 				var token = msg.a;
-				return _Utils_eq(token, model.aQ) ? _Utils_Tuple2(
+				return _Utils_eq(token, model.aU) ? _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{a2: false}),
+						{a6: false}),
 					$elm$core$Platform$Cmd$none) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 		}
 	});
@@ -10595,13 +10696,13 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							d: A2(
+							e: A2(
 								$author$project$Main$mapActive,
 								function (neck) {
 									return _Utils_update(
 										neck,
 										{
-											g: A2($elm$core$Basics$modBy, 12, n)
+											d: A2($elm$core$Basics$modBy, 12, n)
 										});
 								},
 								model)
@@ -10612,7 +10713,7 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							d: A2(
+							e: A2(
 								$author$project$Main$mapActive,
 								function (neck) {
 									return _Utils_update(
@@ -10620,7 +10721,7 @@ var $author$project$Main$update = F2(
 										{a: sc});
 								},
 								model),
-							ac: model.ac && (!model.T)
+							P: model.P && (!model.S)
 						}));
 			case 3:
 				var i = msg.a;
@@ -10629,15 +10730,33 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							d: A2(
+							e: A2(
 								$elm$core$List$indexedMap,
 								F2(
 									function (j, neck) {
 										return _Utils_eq(j, i) ? _Utils_update(
 											neck,
-											{B: set}) : neck;
+											{z: set}) : neck;
 									}),
-								model.d)
+								model.e)
+						}));
+			case 4:
+				var i = msg.a;
+				var degree = msg.b;
+				return $author$project$Main$sync(
+					_Utils_update(
+						model,
+						{
+							e: A2(
+								$elm$core$List$indexedMap,
+								F2(
+									function (j, neck) {
+										return _Utils_eq(j, i) ? _Utils_update(
+											neck,
+											{O: degree}) : neck;
+									}),
+								model.e),
+							P: model.P && (!model.S)
 						}));
 			case 2:
 				var t = msg.a;
@@ -10646,25 +10765,25 @@ var $author$project$Main$update = F2(
 						model,
 						{
 							b: t,
-							al: $author$project$Main$isCustom(t)
+							aq: $author$project$Main$isCustom(t)
 						}));
-			case 12:
+			case 13:
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{al: !model.al}),
+						{aq: !model.aq}),
 					$elm$core$Platform$Cmd$none);
-			case 13:
+			case 14:
 				var i = msg.a;
-				var opening = (!_Utils_eq(i, model.k)) || (!model.ac);
+				var opening = (!_Utils_eq(i, model.j)) || (!model.P);
 				return $author$project$Main$sync(
 					_Utils_update(
 						model,
 						{
-							k: A2($author$project$Main$clampIndex, model.d, i),
-							au: opening ? A2(
+							j: A2($author$project$Main$clampIndex, model.e, i),
+							H: opening ? A2(
 								$elm$core$Maybe$withDefault,
-								model.au,
+								model.H,
 								A2(
 									$elm$core$Maybe$map,
 									A2(
@@ -10674,37 +10793,36 @@ var $author$project$Main$update = F2(
 										},
 										$author$project$Main$tabOf),
 									$elm$core$List$head(
-										A2($elm$core$List$drop, i, model.d)))) : model.au,
-							j: model.j && (!(model.T && opening)),
-							ac: opening,
-							H: model.H && (!(model.T && opening))
+										A2($elm$core$List$drop, i, model.e)))) : model.H,
+							k: model.k && (!(model.S && opening)),
+							P: opening,
+							I: model.I && (!(model.S && opening))
 						}));
-			case 14:
-				var tab = msg.a;
-				return _Utils_Tuple2(
-					_Utils_update(
-						model,
-						{au: tab}),
-					$elm$core$Platform$Cmd$none);
 			case 15:
+				var tab = msg.a;
 				return $author$project$Main$sync(
 					_Utils_update(
 						model,
-						{j: model.j && (!(model.T && (!model.H))), ac: model.ac && (!(model.T && (!model.H))), H: !model.H}));
-			case 27:
+						{H: tab}));
+			case 16:
 				return $author$project$Main$sync(
 					_Utils_update(
 						model,
-						{j: !model.j, ac: model.ac && (!(model.T && (!model.j))), H: model.H && (!(model.T && (!model.j)))}));
+						{k: model.k && (!(model.S && (!model.I))), P: model.P && (!(model.S && (!model.I))), I: !model.I}));
 			case 28:
+				return $author$project$Main$sync(
+					_Utils_update(
+						model,
+						{k: !model.k, P: model.P && (!(model.S && (!model.k))), I: model.I && (!(model.S && (!model.k)))}));
+			case 29:
 				var practiceMsg = msg.a;
-				var _v1 = A2($author$project$Practice$update, practiceMsg, model.Y);
+				var _v1 = A2($author$project$Practice$update, practiceMsg, model.aa);
 				var practice = _v1.a;
 				var cmd = _v1.b;
 				var next = _Utils_update(
 					model,
-					{Y: practice});
-				return A3($author$project$Practice$changesUrl, practiceMsg, model.Y, practice) ? A2(
+					{aa: practice});
+				return A3($author$project$Practice$changesUrl, practiceMsg, model.aa, practice) ? A2(
 					$elm$core$Tuple$mapSecond,
 					function (c) {
 						return $elm$core$Platform$Cmd$batch(
@@ -10717,16 +10835,16 @@ var $author$project$Main$update = F2(
 					$author$project$Main$sync(next)) : _Utils_Tuple2(
 					next,
 					A2($elm$core$Platform$Cmd$map, $author$project$Main$PracticeMsg, cmd));
-			case 16:
+			case 17:
 				var width = msg.a;
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{
-							T: _Utils_cmp(width, $author$project$Main$compactWidth) < 0
+							S: _Utils_cmp(width, $author$project$Main$compactWidth) < 0
 						}),
 					$elm$core$Platform$Cmd$none);
-			case 4:
+			case 5:
 				var s = msg.a;
 				var delta = msg.b;
 				var newStrings = A2(
@@ -10742,7 +10860,7 @@ var $author$project$Main$update = F2(
 						{
 							b: $author$project$Main$customFrom(newStrings)
 						}));
-			case 5:
+			case 6:
 				var delta = msg.a;
 				return $author$project$Main$sync(
 					_Utils_update(
@@ -10756,7 +10874,7 @@ var $author$project$Main$update = F2(
 									},
 									model.b.i))
 						}));
-			case 6:
+			case 7:
 				var delta = msg.a;
 				var tuning = A2(
 					$author$project$Main$resizeTuning,
@@ -10767,17 +10885,17 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							d: A2(
+							e: A2(
 								$elm$core$List$map,
 								$author$project$Main$normalizeNeck(strings),
-								model.d),
+								model.e),
 							y: A2(
 								$elm$core$Maybe$map,
 								$author$project$Main$clampString(strings),
 								model.y),
 							b: tuning
 						}));
-			case 7:
+			case 8:
 				var f = msg.a;
 				return $author$project$Main$sync(
 					_Utils_update(
@@ -10785,7 +10903,7 @@ var $author$project$Main$update = F2(
 						{
 							v: A2($elm$core$Maybe$map, $author$project$Main$clampFocus, f)
 						}));
-			case 8:
+			case 9:
 				var s = msg.a;
 				return $author$project$Main$sync(
 					_Utils_update(
@@ -10797,55 +10915,55 @@ var $author$project$Main$update = F2(
 									$author$project$Main$stringCount(model.b)),
 								s)
 						}));
-			case 9:
+			case 10:
 				var sh = msg.a;
 				return $author$project$Main$sync(
 					_Utils_update(
 						model,
 						{s: sh}));
-			case 10:
-				return $author$project$Main$sync(
-					_Utils_update(
-						model,
-						{I: !model.I}));
 			case 11:
 				return $author$project$Main$sync(
 					_Utils_update(
 						model,
-						{S: !model.S}));
-			case 17:
-				var i = A2($author$project$Main$clampIndex, model.d, model.k);
+						{J: !model.J}));
+			case 12:
+				return $author$project$Main$sync(
+					_Utils_update(
+						model,
+						{W: !model.W}));
+			case 18:
+				var i = A2($author$project$Main$clampIndex, model.e, model.j);
 				return $author$project$Main$sync(
 					_Utils_update(
 						model,
 						{
-							k: i + 1,
-							d: A3(
+							j: i + 1,
+							e: A3(
 								$author$project$Main$insertAt,
 								i + 1,
 								$author$project$Main$activeNeck(model),
-								model.d)
+								model.e)
 						}));
-			case 18:
+			case 19:
 				var i = msg.a;
-				if ($elm$core$List$length(model.d) <= 1) {
+				if ($elm$core$List$length(model.e) <= 1) {
 					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 				} else {
 					var remaining = _Utils_ap(
-						A2($elm$core$List$take, i, model.d),
-						A2($elm$core$List$drop, i + 1, model.d));
+						A2($elm$core$List$take, i, model.e),
+						A2($elm$core$List$drop, i + 1, model.e));
 					return $author$project$Main$sync(
 						_Utils_update(
 							model,
 							{
-								k: A2(
+								j: A2(
 									$author$project$Main$clampIndex,
 									remaining,
-									(_Utils_cmp(model.k, i) > 0) ? (model.k - 1) : model.k),
-								d: remaining
+									(_Utils_cmp(model.j, i) > 0) ? (model.j - 1) : model.j),
+								e: remaining
 							}));
 				}
-			case 19:
+			case 20:
 				var i = msg.a;
 				var y = msg.b;
 				var rowHeight = msg.c;
@@ -10853,36 +10971,36 @@ var $author$project$Main$update = F2(
 					_Utils_update(
 						model,
 						{
-							k: A2($author$project$Main$clampIndex, model.d, i),
-							U: $elm$core$Maybe$Just(
-								{aO: i, bw: rowHeight, bB: y, ax: i})
+							j: A2($author$project$Main$clampIndex, model.e, i),
+							X: $elm$core$Maybe$Just(
+								{aS: i, bB: rowHeight, bG: y, aB: i})
 						}),
 					$elm$core$Platform$Cmd$none);
-			case 20:
+			case 21:
 				var y = msg.a;
-				var _v2 = model.U;
+				var _v2 = model.X;
 				if (_v2.$ === 1) {
 					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 				} else {
 					var drag = _v2.a;
-					var perRow = model.S ? 2 : 1;
+					var perRow = model.W ? 2 : 1;
 					var slots = perRow * $elm$core$Basics$round(
-						(y - drag.bB) / A2($elm$core$Basics$max, 1, drag.bw));
+						(y - drag.bG) / A2($elm$core$Basics$max, 1, drag.bB));
 					return _Utils_Tuple2(
 						_Utils_update(
 							model,
 							{
-								U: $elm$core$Maybe$Just(
+								X: $elm$core$Maybe$Just(
 									_Utils_update(
 										drag,
 										{
-											ax: A2($author$project$Main$clampIndex, model.d, drag.aO + slots)
+											aB: A2($author$project$Main$clampIndex, model.e, drag.aS + slots)
 										}))
 							}),
 						$elm$core$Platform$Cmd$none);
 				}
-			case 21:
-				var _v3 = model.U;
+			case 22:
+				var _v3 = model.X;
 				if (_v3.$ === 1) {
 					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 				} else {
@@ -10891,38 +11009,54 @@ var $author$project$Main$update = F2(
 						_Utils_update(
 							model,
 							{
-								k: drag.ax,
-								U: $elm$core$Maybe$Nothing,
-								d: A3($author$project$Main$moveItem, drag.aO, drag.ax, model.d)
+								j: drag.aB,
+								X: $elm$core$Maybe$Nothing,
+								e: A3($author$project$Main$moveItem, drag.aS, drag.aB, model.e)
 							}));
 				}
-			case 22:
+			case 23:
 				var url = msg.a;
 				var state = $author$project$Main$parseUrl(url);
-				var _v4 = A2($author$project$Practice$applyQuery, state.a4, model.Y);
+				var _v4 = A2($author$project$Practice$applyQuery, state.a9, model.aa);
 				var practice = _v4.a;
 				var practiceCmd = _v4.b;
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{
-							k: state.k,
-							I: state.I,
-							v: state.v,
-							d: state.d,
-							Y: practice,
 							j: state.j,
+							J: state.J,
+							v: state.v,
+							e: state.e,
+							H: A2(
+								$elm$core$Maybe$withDefault,
+								A2(
+									$elm$core$Maybe$withDefault,
+									model.H,
+									A2(
+										$elm$core$Maybe$map,
+										A2(
+											$elm$core$Basics$composeR,
+											function ($) {
+												return $.a;
+											},
+											$author$project$Main$tabOf),
+										$elm$core$List$head(
+											A2($elm$core$List$drop, state.j, state.e)))),
+								state.H),
+							aa: practice,
+							k: state.k,
 							s: state.s,
 							y: state.y,
 							b: state.b,
-							S: state.S,
-							H: A2(
+							W: state.W,
+							I: A2(
 								$elm$core$Maybe$withDefault,
-								A2($author$project$Main$optionsByDefault, model.T, state.j),
-								state.bi)
+								A2($author$project$Main$optionsByDefault, model.S, state.k),
+								state.bn)
 						}),
 					A2($elm$core$Platform$Cmd$map, $author$project$Main$PracticeMsg, practiceCmd));
-			case 23:
+			case 24:
 				var request = msg.a;
 				if (!request.$) {
 					var url = request.a;
@@ -10930,7 +11064,7 @@ var $author$project$Main$update = F2(
 						model,
 						A2(
 							$elm$browser$Browser$Navigation$pushUrl,
-							model.bf,
+							model.bk,
 							$elm$url$Url$toString(url)));
 				} else {
 					var href = request.a;
@@ -10938,20 +11072,20 @@ var $author$project$Main$update = F2(
 						model,
 						$elm$browser$Browser$Navigation$load(href));
 				}
-			case 24:
-				var next = !model.aJ;
+			case 25:
+				var next = !model.aN;
 				var cmd = next ? $author$project$Main$requestWakeLock(0) : $author$project$Main$releaseWakeLock(0);
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{aJ: next}),
+						{aN: next}),
 					cmd);
-			case 25:
+			case 26:
 				var on = msg.a;
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
-						{aJ: on}),
+						{aN: on}),
 					$elm$core$Platform$Cmd$none);
 			default:
 				if (msg.d) {
@@ -10974,7 +11108,7 @@ var $author$project$Main$update = F2(
 									A2(
 										$elm$core$Basics$modBy,
 										12,
-										A3($author$project$Main$noteAt, model.b, s, f) - neck.g),
+										A3($author$project$Main$noteAt, model.b, s, f) - neck.d),
 									neck.a)
 							});
 					};
@@ -10982,13 +11116,13 @@ var $author$project$Main$update = F2(
 						_Utils_update(
 							model,
 							{
-								d: A2(
+								e: A2(
 									$elm$core$List$indexedMap,
 									F2(
 										function (j, neck) {
 											return _Utils_eq(j, slot) ? toggle(neck) : neck;
 										}),
-									model.d)
+									model.e)
 							}));
 					var synced = _v6.a;
 					var cmd = _v6.b;
@@ -11004,6 +11138,71 @@ var $author$project$Main$update = F2(
 				}
 		}
 	});
+var $author$project$Main$degreeChord = F3(
+	function (scale, root, degree) {
+		var intervals = $author$project$Main$dedupeInts(
+			$author$project$Main$scaleIntervals(scale));
+		var at = function (i) {
+			return A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$head(
+					A2(
+						$elm$core$List$drop,
+						A2($elm$core$Basics$modBy, 7, i),
+						intervals)));
+		};
+		var bottom = at(degree);
+		var fifth = A2(
+			$elm$core$Basics$modBy,
+			12,
+			at(degree + 4) - bottom);
+		var third = A2(
+			$elm$core$Basics$modBy,
+			12,
+			at(degree + 2) - bottom);
+		var quality = function () {
+			var _v0 = _Utils_Tuple2(third, fifth);
+			_v0$4:
+			while (true) {
+				switch (_v0.a) {
+					case 3:
+						switch (_v0.b) {
+							case 7:
+								return $elm$core$Maybe$Just($author$project$Main$ChordMinor);
+							case 6:
+								return $elm$core$Maybe$Just($author$project$Main$TriadDim);
+							default:
+								break _v0$4;
+						}
+					case 4:
+						switch (_v0.b) {
+							case 7:
+								return $elm$core$Maybe$Just($author$project$Main$ChordMajor);
+							case 8:
+								return $elm$core$Maybe$Just($author$project$Main$TriadAug);
+							default:
+								break _v0$4;
+						}
+					default:
+						break _v0$4;
+				}
+			}
+			return $elm$core$Maybe$Nothing;
+		}();
+		return ($author$project$Main$hasDegreeChords(scale) && ((degree >= 0) && (degree < 7))) ? A2(
+			$elm$core$Maybe$map,
+			function (q) {
+				return {
+					O: degree,
+					am: fifth,
+					a8: q,
+					d: A2($elm$core$Basics$modBy, 12, root + bottom),
+					ap: third
+				};
+			},
+			quality) : $elm$core$Maybe$Nothing;
+	});
 var $author$project$Practice$soundingChord = F2(
 	function (open, model) {
 		if (open) {
@@ -11011,10 +11210,10 @@ var $author$project$Practice$soundingChord = F2(
 			var info = $author$project$Practice$qualInfo(bar.h);
 			return $elm$core$Maybe$Just(
 				{
-					cL: (info.ap === 3) ? 6 : 7,
-					g: bar.g,
-					dd: ((info.ap === 1) || (info.ap === 3)) ? 3 : 4,
-					df: $elm$core$Dict$keys(
+					am: (info.au === 3) ? 6 : 7,
+					d: bar.d,
+					ap: ((info.au === 1) || (info.au === 3)) ? 3 : 4,
+					cs: $elm$core$Dict$keys(
 						$author$project$Practice$chordTones(bar))
 				});
 		} else {
@@ -11023,20 +11222,44 @@ var $author$project$Practice$soundingChord = F2(
 	});
 var $author$project$Main$boardAt = F3(
 	function (model, i, neck) {
+		var picked = A2(
+			$elm$core$Maybe$andThen,
+			A2($author$project$Main$degreeChord, neck.a, neck.d),
+			neck.O);
 		return {
-			bc: A2($author$project$Practice$soundingChord, model.j, model.Y),
-			I: model.I,
+			bh: function () {
+				if (!picked.$) {
+					var dc = picked.a;
+					return $elm$core$Maybe$Just(
+						{
+							am: dc.am,
+							d: dc.d,
+							ap: dc.ap,
+							cs: A2(
+								$elm$core$List$map,
+								function (t) {
+									return A2($elm$core$Basics$modBy, 12, dc.d + t);
+								},
+								_List_fromArray(
+									[0, dc.ap, dc.am]))
+						});
+				} else {
+					return A2($author$project$Practice$soundingChord, model.k, model.aa);
+				}
+			}(),
+			af: picked,
+			J: model.J,
 			v: model.v,
-			aj: 'n' + ($elm$core$String$fromInt(i) + '-'),
-			g: neck.g,
+			an: 'n' + ($elm$core$String$fromInt(i) + '-'),
+			d: neck.d,
 			a: neck.a,
 			s: model.s,
-			bz: i,
+			bE: i,
 			y: model.y,
-			B: A2(
+			z: A2(
 				$author$project$Main$normalizeSet,
 				$author$project$Main$stringCount(model.b),
-				neck.B),
+				neck.z),
 			b: model.b
 		};
 	});
@@ -11044,10 +11267,10 @@ var $author$project$Main$activeBoard = function (model) {
 	return A3(
 		$author$project$Main$boardAt,
 		model,
-		A2($author$project$Main$clampIndex, model.d, model.k),
+		A2($author$project$Main$clampIndex, model.e, model.j),
 		$author$project$Main$activeNeck(model));
 };
-var $author$project$Main$AddNeck = {$: 17};
+var $author$project$Main$AddNeck = {$: 18};
 var $elm$html$Html$button = _VirtualDom_node('button');
 var $elm$virtual_dom$VirtualDom$style = _VirtualDom_style;
 var $elm$html$Html$Attributes$style = $elm$virtual_dom$VirtualDom$style;
@@ -11126,7 +11349,7 @@ var $author$project$Main$addNeckButton = A2(
 				]))
 		]));
 var $elm$core$String$fromFloat = _String_fromNumber;
-var $author$project$Main$ToggleViewPanel = {$: 15};
+var $author$project$Main$ToggleViewPanel = {$: 16};
 var $elm$virtual_dom$VirtualDom$attribute = F2(
 	function (key, value) {
 		return A2(
@@ -11163,12 +11386,12 @@ var $author$project$Main$gearButton = function (model) {
 					A2(
 					$elm$html$Html$Attributes$attribute,
 					'aria-expanded',
-					model.H ? 'true' : 'false'),
+					model.I ? 'true' : 'false'),
 					$elm$html$Html$Attributes$title('Display options'),
 					$elm$html$Html$Attributes$class('no-print')
 				]),
 			_Utils_ap(
-				$author$project$Main$buttonBaseStyle(model.H),
+				$author$project$Main$buttonBaseStyle(model.I),
 				_List_fromArray(
 					[
 						A2($elm$html$Html$Attributes$style, 'padding', '5px 7px'),
@@ -11214,17 +11437,17 @@ var $elm$html$Html$h1 = _VirtualDom_node('h1');
 var $elm$virtual_dom$VirtualDom$map = _VirtualDom_map;
 var $elm$html$Html$map = $elm$virtual_dom$VirtualDom$map;
 var $author$project$Main$orderedNecks = function (model) {
-	var _v0 = model.U;
+	var _v0 = model.X;
 	if (!_v0.$) {
 		var drag = _v0.a;
-		return A3($author$project$Main$moveItem, drag.aO, drag.ax, model.d);
+		return A3($author$project$Main$moveItem, drag.aS, drag.aB, model.e);
 	} else {
-		return model.d;
+		return model.e;
 	}
 };
-var $author$project$Main$TogglePractice = {$: 27};
+var $author$project$Main$TogglePractice = {$: 28};
 var $author$project$Practice$isPlaying = function ($) {
-	return $.X;
+	return $._;
 };
 var $elm$html$Html$span = _VirtualDom_node('span');
 var $author$project$Main$practiceButton = function (model) {
@@ -11237,14 +11460,14 @@ var $author$project$Main$practiceButton = function (model) {
 					A2(
 					$elm$html$Html$Attributes$attribute,
 					'aria-expanded',
-					model.j ? 'true' : 'false'),
+					model.k ? 'true' : 'false'),
 					$elm$html$Html$Attributes$title('Practice soloing over a backing band'),
 					$elm$html$Html$Attributes$class('no-print')
 				]),
-			$author$project$Main$buttonBaseStyle(model.j)),
+			$author$project$Main$buttonBaseStyle(model.k)),
 		_List_fromArray(
 			[
-				$author$project$Practice$isPlaying(model.Y) ? A2(
+				$author$project$Practice$isPlaying(model.aa) ? A2(
 				$elm$html$Html$span,
 				_List_fromArray(
 					[
@@ -11294,26 +11517,26 @@ var $author$project$Practice$numeral = F2(
 			'?',
 			A2(
 				$elm$core$Array$get,
-				A2($elm$core$Basics$modBy, 12, bar.g - key),
+				A2($elm$core$Basics$modBy, 12, bar.d - key),
 				$author$project$Practice$degreeNumerals));
 		var info = $author$project$Practice$qualInfo(bar.h);
-		var _v0 = info.ap;
+		var _v0 = info.au;
 		switch (_v0) {
 			case 3:
 				return $elm$core$String$toLower(rn) + '°7';
 			case 1:
 				return _Utils_ap(
 					$elm$core$String$toLower(rn),
-					A2($elm$core$String$dropLeft, 1, info.aP));
+					A2($elm$core$String$dropLeft, 1, info.aT));
 			default:
-				return _Utils_ap(rn, info.aP);
+				return _Utils_ap(rn, info.aT);
 		}
 	});
 var $author$project$Practice$barView = F3(
 	function (model, i, bar) {
-		var selected = _Utils_eq(i, model.N);
+		var selected = _Utils_eq(i, model.Q);
 		var info = $author$project$Practice$qualInfo(bar.h);
-		var current = model.X && ((!_Utils_eq(model.av, $elm$core$Maybe$Nothing)) && _Utils_eq(
+		var current = model._ && ((!_Utils_eq(model.az, $elm$core$Maybe$Nothing)) && _Utils_eq(
 			$author$project$Practice$currentIndex(model),
 			i));
 		var beat = A2(
@@ -11322,9 +11545,9 @@ var $author$project$Practice$barView = F3(
 			A2(
 				$elm$core$Maybe$map,
 				function ($) {
-					return $.bb;
+					return $.bg;
 				},
-				model.av));
+				model.az));
 		return A2(
 			$elm$html$Html$button,
 			_List_fromArray(
@@ -11339,7 +11562,7 @@ var $author$project$Practice$barView = F3(
 					A2(
 					$elm$html$Html$Attributes$attribute,
 					'aria-label',
-					'Bar ' + ($elm$core$String$fromInt(i + 1) + (': ' + ($author$project$Practice$noteName(bar.g) + (' ' + (info.r + (', ' + A2($author$project$Practice$numeral, model.bf, bar)))))))),
+					'Bar ' + ($elm$core$String$fromInt(i + 1) + (': ' + ($author$project$Practice$noteName(bar.d) + (' ' + (info.r + (', ' + A2($author$project$Practice$numeral, model.bk, bar)))))))),
 					A2($elm$html$Html$Attributes$style, 'display', 'grid'),
 					A2($elm$html$Html$Attributes$style, 'gap', '4px'),
 					A2($elm$html$Html$Attributes$style, 'justify-items', 'start'),
@@ -11376,7 +11599,7 @@ var $author$project$Practice$barView = F3(
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							A2($author$project$Practice$numeral, model.bf, bar))
+							A2($author$project$Practice$numeral, model.bk, bar))
 						])),
 					A2(
 					$elm$html$Html$span,
@@ -11390,7 +11613,7 @@ var $author$project$Practice$barView = F3(
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							$author$project$Practice$noteName(bar.g)),
+							$author$project$Practice$noteName(bar.d)),
 							A2(
 							$elm$html$Html$span,
 							_List_fromArray(
@@ -11401,7 +11624,7 @@ var $author$project$Practice$barView = F3(
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(info.aP)
+									$elm$html$Html$text(info.aT)
 								]))
 						])),
 					A2(
@@ -11441,18 +11664,18 @@ var $author$project$Practice$feelName = function (model) {
 };
 var $author$project$Practice$chordName = function (bar) {
 	return _Utils_ap(
-		$author$project$Practice$noteName(bar.g),
-		$author$project$Practice$qualInfo(bar.h).aP);
+		$author$project$Practice$noteName(bar.d),
+		$author$project$Practice$qualInfo(bar.h).aT);
 };
 var $author$project$Practice$keyDegrees = $elm$core$Array$fromList(
 	_List_fromArray(
 		['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7']));
 var $author$project$Practice$noteCell = F3(
 	function (model, tones, d) {
-		var pc = A2($elm$core$Basics$modBy, 12, model.bf + d);
+		var pc = A2($elm$core$Basics$modBy, 12, model.bk + d);
 		var role = A2($author$project$Practice$roleOf, model, pc);
-		var heard = model.ad && _Utils_eq(
-			model.aq,
+		var heard = model.ag && _Utils_eq(
+			model.av,
 			$elm$core$Maybe$Just(pc));
 		var ring = function () {
 			if (!heard) {
@@ -11480,7 +11703,7 @@ var $author$project$Practice$noteCell = F3(
 		}();
 		var chordRoot = (!role) && _Utils_eq(
 			pc,
-			$author$project$Practice$currentBar(model).g);
+			$author$project$Practice$currentBar(model).d);
 		var _v0 = function () {
 			switch (role) {
 				case 0:
@@ -11729,8 +11952,8 @@ var $author$project$Practice$notesStrip = function (model) {
 			]));
 };
 var $author$project$Practice$chart = function (model) {
-	var title = $author$project$Practice$noteName(model.bf) + (' ' + function () {
-		var _v0 = model.M;
+	var title = $author$project$Practice$noteName(model.bk) + (' ' + function () {
+		var _v0 = model.N;
 		if (!_v0.$) {
 			var id = _v0.a;
 			return A2(
@@ -11746,12 +11969,12 @@ var $author$project$Practice$chart = function (model) {
 			return 'blues';
 		}
 	}());
-	var n = $elm$core$List$length(model.f);
-	var miss = model.a2 || (model.ad && _Utils_eq(
+	var n = $elm$core$List$length(model.g);
+	var miss = model.a6 || (model.ag && _Utils_eq(
 		A2(
 			$elm$core$Maybe$map,
 			$author$project$Practice$roleOf(model),
-			model.aq),
+			model.av),
 		$elm$core$Maybe$Just(3)));
 	return A2(
 		$elm$html$Html$div,
@@ -11817,8 +12040,8 @@ var $author$project$Practice$chart = function (model) {
 								[
 									_Utils_ap(
 									(model.F === 2) ? '♩. = ' : '♩ = ',
-									$elm$core$String$fromInt(model.z)),
-									$author$project$Practice$styleInfo(model.F).cf,
+									$elm$core$String$fromInt(model.A)),
+									$author$project$Practice$styleInfo(model.F).ck,
 									$author$project$Practice$feelName(model),
 									_Utils_ap(
 									$elm$core$String$fromInt(n),
@@ -11837,7 +12060,7 @@ var $author$project$Practice$chart = function (model) {
 				A2(
 					$elm$core$List$indexedMap,
 					$author$project$Practice$barView(model),
-					model.f)),
+					model.g)),
 				$author$project$Practice$notesStrip(model)
 			]));
 };
@@ -12096,8 +12319,8 @@ var $author$project$Practice$stepper = F7(
 				]));
 	});
 var $author$project$Practice$controls = function (model) {
-	var variety = $author$project$Practice$distinctChords(model.f);
-	var n = $elm$core$List$length(model.f);
+	var variety = $author$project$Practice$distinctChords(model.g);
+	var n = $elm$core$List$length(model.g);
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -12150,7 +12373,7 @@ var $author$project$Practice$controls = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$author$project$Practice$styleInfo(model.F).bW)
+								$author$project$Practice$styleInfo(model.F).b$)
 							]))
 					])),
 				A2(
@@ -12169,7 +12392,7 @@ var $author$project$Practice$controls = function (model) {
 						_List_fromArray(
 							[
 								$elm$html$Html$text(
-								$elm$core$String$fromInt(model.z)),
+								$elm$core$String$fromInt(model.A)),
 								A2(
 								$elm$html$Html$span,
 								_List_fromArray(
@@ -12183,7 +12406,7 @@ var $author$project$Practice$controls = function (model) {
 										$elm$html$Html$text(' bpm')
 									]))
 							])),
-						A5($author$project$Practice$slider, 40, 200, model.z, $author$project$Practice$SetBpm, false)
+						A5($author$project$Practice$slider, 40, 200, model.A, $author$project$Practice$SetBpm, false)
 					])),
 				A2(
 				$author$project$Practice$card,
@@ -12238,7 +12461,7 @@ var $author$project$Practice$controls = function (model) {
 						A3(
 						$author$project$Practice$dropdown,
 						$author$project$Practice$SetKey,
-						$elm$core$String$fromInt(model.bf),
+						$elm$core$String$fromInt(model.bk),
 						A2(
 							$elm$core$List$map,
 							function (pc) {
@@ -12257,7 +12480,7 @@ var $author$project$Practice$controls = function (model) {
 						$author$project$Practice$dropdown,
 						$author$project$Practice$SetPreset,
 						function () {
-							var _v0 = model.M;
+							var _v0 = model.N;
 							switch (_v0.$) {
 								case 0:
 									var id = _v0.a;
@@ -12273,12 +12496,12 @@ var $author$project$Practice$controls = function (model) {
 								$elm$core$List$map,
 								function (p) {
 									return _Utils_Tuple2(
-										p.aj,
+										p.an,
 										$author$project$Practice$capitalize(p.r));
 								},
 								$author$project$Practice$presets),
 							function () {
-								var _v1 = model.M;
+								var _v1 = model.N;
 								switch (_v1.$) {
 									case 1:
 										return _List_fromArray(
@@ -12350,7 +12573,7 @@ var $author$project$Practice$SetQuality = function (a) {
 };
 var $author$project$Practice$ToggleMore = {$: 15};
 var $author$project$Practice$editor = function (model) {
-	var bar = A2($author$project$Practice$currentBarAt, model.N, model);
+	var bar = A2($author$project$Practice$currentBarAt, model.Q, model);
 	var qualButton = function (q) {
 		var on = _Utils_eq(q, bar.h);
 		var info = $author$project$Practice$qualInfo(q);
@@ -12380,7 +12603,7 @@ var $author$project$Practice$editor = function (model) {
 					_List_fromArray(
 						[
 							$elm$html$Html$text(
-							$author$project$Practice$noteName(bar.g)),
+							$author$project$Practice$noteName(bar.d)),
 							A2(
 							$elm$html$Html$span,
 							_List_fromArray(
@@ -12390,7 +12613,7 @@ var $author$project$Practice$editor = function (model) {
 								]),
 							_List_fromArray(
 								[
-									$elm$html$Html$text(info.aP)
+									$elm$html$Html$text(info.aT)
 								]))
 						])),
 					A2(
@@ -12417,7 +12640,7 @@ var $author$project$Practice$editor = function (model) {
 			[
 				A2(
 				$author$project$Practice$card,
-				'Editing bar ' + ($elm$core$String$fromInt(model.N + 1) + (' · ' + ($author$project$Practice$chordName(bar) + (' · ' + A2($author$project$Practice$numeral, model.bf, bar))))),
+				'Editing bar ' + ($elm$core$String$fromInt(model.Q + 1) + (' · ' + ($author$project$Practice$chordName(bar) + (' · ' + A2($author$project$Practice$numeral, model.bk, bar))))),
 				_List_fromArray(
 					[
 						A2(
@@ -12454,7 +12677,7 @@ var $author$project$Practice$editor = function (model) {
 											$author$project$Practice$SetRoot(pc)),
 										_Utils_ap(
 											$author$project$Practice$btn(
-												_Utils_eq(pc, bar.g)),
+												_Utils_eq(pc, bar.d)),
 											_List_fromArray(
 												[
 													A2($elm$html$Html$Attributes$style, 'min-width', '40px')
@@ -12483,7 +12706,7 @@ var $author$project$Practice$editor = function (model) {
 									$elm$core$Basics$composeR,
 									$author$project$Practice$qualInfo,
 									function ($) {
-										return $.aK;
+										return $.aO;
 									}),
 								$author$project$Practice$qualities))),
 						A2(
@@ -12529,7 +12752,7 @@ var $author$project$Practice$editor = function (model) {
 									A2(
 										$elm$core$Basics$composeR,
 										function ($) {
-											return $.aK;
+											return $.aO;
 										},
 										$elm$core$Basics$not)),
 								$author$project$Practice$qualities))) : $elm$html$Html$text('')
@@ -12584,7 +12807,7 @@ var $author$project$Practice$mixer = function (model) {
 									$author$project$Practice$slider,
 									0,
 									100,
-									A2($author$project$Practice$level, c, model.ae),
+									A2($author$project$Practice$level, c, model.ah),
 									$author$project$Practice$SetMix(c),
 									false)
 								]));
@@ -12594,7 +12817,7 @@ var $author$project$Practice$mixer = function (model) {
 };
 var $author$project$Practice$ToggleListen = {$: 17};
 var $author$project$Practice$heardNote = function (model) {
-	var _v0 = _Utils_Tuple2(model.ad, model.aq);
+	var _v0 = _Utils_Tuple2(model.ag, model.av);
 	if (_v0.a) {
 		if (!_v0.b.$) {
 			var pc = _v0.b.a;
@@ -12653,7 +12876,7 @@ var $author$project$Practice$playButton = function (model) {
 				A2(
 				$elm$html$Html$Attributes$attribute,
 				'aria-label',
-				model.X ? 'Stop' : 'Play'),
+				model._ ? 'Stop' : 'Play'),
 				A2($elm$html$Html$Attributes$style, 'width', '44px'),
 				A2($elm$html$Html$Attributes$style, 'height', '44px'),
 				A2($elm$html$Html$Attributes$style, 'border-radius', '50%'),
@@ -12666,7 +12889,7 @@ var $author$project$Practice$playButton = function (model) {
 				A2(
 				$elm$html$Html$Attributes$style,
 				'box-shadow',
-				model.X ? '0 0 0 3px var(--surface), 0 0 0 5px var(--btn-on-bg)' : 'none')
+				model._ ? '0 0 0 3px var(--surface), 0 0 0 5px var(--btn-on-bg)' : 'none')
 			]),
 		_List_fromArray(
 			[
@@ -12681,7 +12904,7 @@ var $author$project$Practice$playButton = function (model) {
 					]),
 				_List_fromArray(
 					[
-						model.X ? A2(
+						model._ ? A2(
 						$elm$svg$Svg$rect,
 						_List_fromArray(
 							[
@@ -12702,7 +12925,7 @@ var $author$project$Practice$playButton = function (model) {
 			]));
 };
 var $author$project$Practice$status = function (model) {
-	var _v0 = _Utils_Tuple2(model.X, model.av);
+	var _v0 = _Utils_Tuple2(model._, model.az);
 	if (!_v0.a) {
 		return _List_fromArray(
 			[
@@ -12725,7 +12948,7 @@ var $author$project$Practice$status = function (model) {
 						$author$project$Practice$currentIndex(model) + 1)),
 					$elm$html$Html$text(' · beat '),
 					$author$project$Practice$strong(
-					$elm$core$String$fromInt(ph.bb + 1)),
+					$elm$core$String$fromInt(ph.bg + 1)),
 					$elm$html$Html$text(' · '),
 					$author$project$Practice$strong(
 					$author$project$Practice$chordName(
@@ -12768,7 +12991,7 @@ var $author$project$Practice$transport = function (model) {
 								A2(
 								$elm$html$Html$Attributes$style,
 								'background',
-								model.X ? 'var(--btn-on-bg)' : 'var(--surface-bd)')
+								model._ ? 'var(--btn-on-bg)' : 'var(--surface-bd)')
 							]),
 						_List_Nil),
 						A2(
@@ -12787,7 +13010,7 @@ var $author$project$Practice$transport = function (model) {
 						A2($elm$html$Html$Attributes$style, 'flex', '1')
 					]),
 				_List_Nil),
-				$elm$core$String$isEmpty(model.aL) ? $elm$html$Html$text('') : A2(
+				$elm$core$String$isEmpty(model.aP) ? $elm$html$Html$text('') : A2(
 				$elm$html$Html$span,
 				_List_fromArray(
 					[
@@ -12796,7 +13019,7 @@ var $author$project$Practice$transport = function (model) {
 					]),
 				_List_fromArray(
 					[
-						$elm$html$Html$text(model.aL)
+						$elm$html$Html$text(model.aP)
 					])),
 				$author$project$Practice$heardNote(model),
 				A2(
@@ -12809,13 +13032,13 @@ var $author$project$Practice$transport = function (model) {
 							A2(
 							$elm$html$Html$Attributes$attribute,
 							'aria-pressed',
-							$author$project$Practice$boolString(model.ad))
+							$author$project$Practice$boolString(model.ag))
 						]),
-					$author$project$Practice$btn(model.ad)),
+					$author$project$Practice$btn(model.ag)),
 				_List_fromArray(
 					[
 						$elm$html$Html$text(
-						model.ad ? 'Listening' : 'Listen')
+						model.ag ? 'Listening' : 'Listen')
 					]))
 			]));
 };
@@ -12870,6 +13093,9 @@ var $author$project$Main$isDiagonal = function (scale) {
 	} else {
 		return $author$project$Main$isArpeggio(scale);
 	}
+};
+var $author$project$Main$isLassoedBoard = function (board) {
+	return $author$project$Main$isLassoed(board.a) || (!_Utils_eq(board.af, $elm$core$Maybe$Nothing));
 };
 var $author$project$Main$isPlain = function (scale) {
 	if (scale.$ === 62) {
@@ -13504,7 +13730,7 @@ var $author$project$Main$powerGrip = function (scale) {
 	switch (scale.$) {
 		case 49:
 			return {
-				Z: 7,
+				ab: 7,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(2, 12),
@@ -13514,7 +13740,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		case 50:
 			return {
-				Z: 0,
+				ab: 0,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(2, 12),
@@ -13524,7 +13750,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		case 51:
 			return {
-				Z: 0,
+				ab: 0,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(3, 19),
@@ -13535,7 +13761,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		case 52:
 			return {
-				Z: 0,
+				ab: 0,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(2, 14),
@@ -13545,7 +13771,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		case 53:
 			return {
-				Z: 7,
+				ab: 7,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(1, 5),
@@ -13554,7 +13780,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		case 54:
 			return {
-				Z: 0,
+				ab: 0,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(2, 9),
@@ -13563,7 +13789,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		case 55:
 			return {
-				Z: 0,
+				ab: 0,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(2, 12),
@@ -13572,7 +13798,7 @@ var $author$project$Main$powerGrip = function (scale) {
 			};
 		default:
 			return {
-				Z: 0,
+				ab: 0,
 				q: _List_fromArray(
 					[
 						_Utils_Tuple2(2, 12),
@@ -13995,10 +14221,10 @@ var $author$project$Main$viewLegend = function (board) {
 		if (_v0.$ === 1) {
 			return _List_Nil;
 		} else {
-			return ((board.s === 2) && (!$author$project$Main$isLassoed(board.a))) ? _List_Nil : highlightChip;
+			return ((board.s === 2) && (!$author$project$Main$isLassoedBoard(board))) ? _List_Nil : highlightChip;
 		}
 	}();
-	var boxes = ($author$project$Main$isChromatic(board.a) || ($author$project$Main$isPlain(board.a) || (board.s === 2))) ? _List_Nil : ($author$project$Main$isCagedChord(board.a) ? A2(
+	var boxes = ((_Utils_eq(board.af, $elm$core$Maybe$Nothing) && ($author$project$Main$isChromatic(board.a) || $author$project$Main$isPlain(board.a))) || (board.s === 2)) ? _List_Nil : (($author$project$Main$isCagedChord(board.a) || (!_Utils_eq(board.af, $elm$core$Maybe$Nothing))) ? A2(
 		$elm$core$List$cons,
 		$author$project$Main$legendText('Shapes:'),
 		A2(
@@ -14007,7 +14233,7 @@ var $author$project$Main$viewLegend = function (board) {
 			A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, $author$project$Main$cagedShapeNames))) : ($author$project$Main$isPowerChord(board.a) ? A2(
 		$elm$core$List$cons,
 		$author$project$Main$legendText(
-			($author$project$Main$powerGrip(board.a).Z === 7) ? '5th on string:' : 'Root on string:'),
+			($author$project$Main$powerGrip(board.a).ab === 7) ? '5th on string:' : 'Root on string:'),
 		A2(
 			$elm$core$List$map,
 			function (s) {
@@ -14087,12 +14313,12 @@ var $author$project$Main$indexAfterMove = F3(
 	});
 var $author$project$Main$displayIndexOf = F2(
 	function (model, i) {
-		var _v0 = model.U;
+		var _v0 = model.X;
 		if (_v0.$ === 1) {
 			return i;
 		} else {
 			var drag = _v0.a;
-			return A3($author$project$Main$indexAfterMove, drag.aO, drag.ax, i);
+			return A3($author$project$Main$indexAfterMove, drag.aS, drag.aB, i);
 		}
 	});
 var $author$project$Main$committedIndexOf = F2(
@@ -14111,11 +14337,11 @@ var $author$project$Main$committedIndexOf = F2(
 					A2(
 						$elm$core$List$range,
 						0,
-						$elm$core$List$length(model.d) - 1))));
+						$elm$core$List$length(model.e) - 1))));
 	});
 var $author$project$Main$DragStart = F3(
 	function (a, b, c) {
-		return {$: 19, a: a, b: b, c: c};
+		return {$: 20, a: a, b: b, c: c};
 	});
 var $author$project$Main$dragStartDecoder = function (i) {
 	return A3(
@@ -14254,7 +14480,7 @@ var $author$project$Main$pickerGroup = F2(
 				buttons));
 	});
 var $author$project$Main$ToggleScalePicker = function (a) {
-	return {$: 13, a: a};
+	return {$: 14, a: a};
 };
 var $elm$svg$Svg$Attributes$points = _VirtualDom_attribute('points');
 var $elm$svg$Svg$polyline = $elm$svg$Svg$trustedNode('polyline');
@@ -14299,280 +14525,14 @@ var $author$project$Main$aside = function (s) {
 				$elm$html$Html$text(s)
 			]));
 };
-var $author$project$Main$customLabel = F2(
-	function (base, i) {
-		return A2(
-			$elm$core$Maybe$withDefault,
-			A2(
-				$elm$core$Maybe$withDefault,
-				'',
-				$elm$core$List$head(
-					A2(
-						$elm$core$List$drop,
-						i,
-						_List_fromArray(
-							['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'])))),
-			A2(
-				$elm$core$Maybe$map,
-				$elm$core$Tuple$second,
-				$elm$core$List$head(
-					A2(
-						$elm$core$List$filter,
-						function (_v1) {
-							var j = _v1.a;
-							var lbl = _v1.b;
-							return _Utils_eq(j, i) && (lbl !== '');
-						},
-						A3(
-							$elm$core$List$map2,
-							$elm$core$Tuple$pair,
-							$author$project$Main$scaleIntervals(base),
-							$author$project$Main$intervalLabels(base))))));
-	});
-var $author$project$Main$intervalLabels = function (st) {
-	intervalLabels:
-	while (true) {
-		switch (st.$) {
-			case 0:
-				return _List_fromArray(
-					['R', '2', '3', '5', '6']);
-			case 1:
-				return _List_fromArray(
-					['R', '♭3', '4', '5', '♭7']);
-			case 2:
-				return _List_fromArray(
-					['R', '2', '♭3', '3', '5', '6']);
-			case 3:
-				return _List_fromArray(
-					['R', '2', '3', '4', '5', '6', '7']);
-			case 8:
-				return _List_fromArray(
-					['R', '2', '♭3', '4', '5', '♭6', '♭7']);
-			case 4:
-				return _List_fromArray(
-					['R', '2', '♭3', '4', '5', '6', '♭7']);
-			case 7:
-				return _List_fromArray(
-					['R', '2', '3', '4', '5', '6', '♭7']);
-			case 5:
-				return _List_fromArray(
-					['R', '♭2', '♭3', '4', '5', '♭6', '♭7']);
-			case 6:
-				return _List_fromArray(
-					['R', '2', '3', '♯4', '5', '6', '7']);
-			case 9:
-				return _List_fromArray(
-					['R', '♭2', '♭3', '4', '♭5', '♭6', '♭7']);
-			case 10:
-				return _List_fromArray(
-					['R', '♭3', '4', '♭5', '5', '♭7']);
-			case 11:
-				return _List_fromArray(
-					['R', '2', '3', '5', '♭7']);
-			case 12:
-				return _List_fromArray(
-					['R', '♭3', '4', '5', '6']);
-			case 13:
-				return _List_fromArray(
-					['R', '2', '3', '4', '5', '♭6', '7']);
-			case 14:
-				return _List_fromArray(
-					['R', '2', '♭3', '4', '5', '♭6', '7']);
-			case 15:
-				return _List_fromArray(
-					['R', '2', '♭3', '♯4', '5', '6', '♭7']);
-			case 16:
-				return _List_fromArray(
-					['R', '♭2', '3', '4', '5', '♭6', '♭7']);
-			case 17:
-				return _List_fromArray(
-					['R', '2', '3', '4', '5', '♭6', '♭7']);
-			case 18:
-				return _List_fromArray(
-					['R', '2', '♭3', '4', '5', '6', '7']);
-			case 19:
-				return _List_fromArray(
-					['R', '♭2', '♭3', '4', '5', '6', '♭7']);
-			case 20:
-				return _List_fromArray(
-					['R', '2', '3', '♯4', '♯5', '6', '7']);
-			case 21:
-				return _List_fromArray(
-					['R', '2', '3', '♯4', '5', '6', '♭7']);
-			case 22:
-				return _List_fromArray(
-					['R', '2', '♭3', '4', '♭5', '♭6', '♭7']);
-			case 23:
-				return _List_fromArray(
-					['R', '♭2', '♯2', '3', '♭5', '♯5', '♭7']);
-			case 24:
-				return _List_fromArray(
-					['R', '2', '3', '4', '5', '6', '♭7', '7']);
-			case 25:
-				return _List_fromArray(
-					['R', '2', '3', '4', '5', '♭6', '6', '7']);
-			case 26:
-				return _List_fromArray(
-					['R', '2', '♭3', '3', '4', '5', '6', '♭7']);
-			case 27:
-				return _List_fromArray(
-					['R', '♭2', '♯2', '3', '♯4', '5', '6', '♭7']);
-			case 28:
-				return _List_fromArray(
-					['R', '2', '♭3', '4', '♭5', '♭6', '6', '7']);
-			case 29:
-				return _List_fromArray(
-					['R', '2', '3', '♯4', '♯5', '♭7']);
-			case 30:
-				return _List_fromArray(
-					['R', '♭2', '3', '4', '5', '♭6', '7']);
-			case 31:
-				return _List_fromArray(
-					['R', '2', '♭3', '♯4', '5', '♭6', '7']);
-			case 32:
-				return _List_fromArray(
-					['R', '2', '♭3', '5', '♭6']);
-			case 33:
-				return _List_fromArray(
-					['R', '♭2', '4', '5', '♭7']);
-			case 34:
-				return A2($elm$core$List$repeat, 12, '');
-			case 35:
-				return A2($elm$core$List$repeat, 12, '');
-			case 36:
-				return _List_Nil;
-			case 37:
-				return _List_fromArray(
-					['R', '3', '5']);
-			case 38:
-				return _List_fromArray(
-					['R', '♭3', '5']);
-			case 39:
-				return _List_fromArray(
-					['R', '♭3', '♭5']);
-			case 40:
-				return _List_fromArray(
-					['R', '3', '♯5']);
-			case 41:
-				return _List_fromArray(
-					['R', '2', '5']);
-			case 42:
-				return _List_fromArray(
-					['R', '4', '5']);
-			case 43:
-				return _List_fromArray(
-					['R', '3', '5']);
-			case 44:
-				return _List_fromArray(
-					['R', '♭3', '5']);
-			case 45:
-				return _List_fromArray(
-					['R', '3', '5', '♭7']);
-			case 46:
-				return _List_fromArray(
-					['R', '3', '5', '7']);
-			case 47:
-				return _List_fromArray(
-					['R', '♭3', '5', '♭7']);
-			case 48:
-				return _List_fromArray(
-					['R', '5']);
-			case 49:
-				return _List_fromArray(
-					['R', '5']);
-			case 50:
-				return _List_fromArray(
-					['R', '♭5']);
-			case 51:
-				return _List_fromArray(
-					['R', '5']);
-			case 52:
-				return _List_fromArray(
-					['R', '9', '5']);
-			case 53:
-				return _List_fromArray(
-					['R', '5']);
-			case 54:
-				return _List_fromArray(
-					['R', '6']);
-			case 55:
-				return _List_fromArray(
-					['R']);
-			case 56:
-				return _List_fromArray(
-					['R', '3', '5', '7']);
-			case 57:
-				return _List_fromArray(
-					['R', '3', '5', '♭7']);
-			case 58:
-				return _List_fromArray(
-					['R', '♭3', '5', '♭7']);
-			case 59:
-				return _List_fromArray(
-					['R', '♭3', '♭5', '♭7']);
-			case 60:
-				return _List_fromArray(
-					['R', '♭3', '♭5', '♭♭7']);
-			case 61:
-				var base = st.a;
-				var $temp$st = base;
-				st = $temp$st;
-				continue intervalLabels;
-			case 62:
-				var base = st.a;
-				var $temp$st = base;
-				st = $temp$st;
-				continue intervalLabels;
-			default:
-				var base = st.a;
-				var intervals = st.b;
-				return A2(
-					$elm$core$List$map,
-					$author$project$Main$customLabel(base),
-					intervals);
-		}
-	}
+var $author$project$Main$scaleNotes = function (board) {
+	return A2(
+		$elm$core$List$map,
+		function (i) {
+			return A2($elm$core$Basics$modBy, 12, board.d + i);
+		},
+		$author$project$Main$scaleIntervals(board.a));
 };
-var $author$project$Main$noteChip = F2(
-	function (note, degree) {
-		return A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					A2($elm$html$Html$Attributes$style, 'display', 'inline-flex'),
-					A2($elm$html$Html$Attributes$style, 'flex-direction', 'column'),
-					A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
-					A2($elm$html$Html$Attributes$style, 'line-height', '1.15'),
-					A2($elm$html$Html$Attributes$style, 'min-width', '16px')
-				]),
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$span,
-					_List_fromArray(
-						[
-							A2($elm$html$Html$Attributes$style, 'font-size', '13px'),
-							A2($elm$html$Html$Attributes$style, 'font-weight', '600'),
-							A2($elm$html$Html$Attributes$style, 'color', 'var(--text-2)')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(note)
-						])),
-					A2(
-					$elm$html$Html$span,
-					_List_fromArray(
-						[
-							A2($elm$html$Html$Attributes$style, 'font-size', '10px'),
-							A2($elm$html$Html$Attributes$style, 'color', 'var(--text-2)'),
-							A2($elm$html$Html$Attributes$style, 'opacity', '0.75')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(degree)
-						]))
-				]));
-	});
 var $author$project$Main$letterPitchForIndex = function (li) {
 	switch (li) {
 		case 0:
@@ -14940,6 +14900,489 @@ var $author$project$Main$spellDegree = F3(
 			$author$project$Main$accidentalGlyph(
 				A2($author$project$Main$accidentalFor, li, pc)));
 	});
+var $author$project$Main$spell = F2(
+	function (root, scale) {
+		var rootLi = A2($author$project$Main$bestRootLetterIndex, root, scale);
+		return A3(
+			$elm$core$List$map2,
+			F2(
+				function (i, d) {
+					return A3(
+						$author$project$Main$spellDegree,
+						rootLi,
+						d,
+						A2($elm$core$Basics$modBy, 12, root + i));
+				}),
+			$author$project$Main$scaleIntervals(scale),
+			$author$project$Main$scaleDegrees(scale));
+	});
+var $author$project$Main$spelledNotes = function (board) {
+	return A2($author$project$Main$spell, board.d, board.a);
+};
+var $author$project$Main$spelledName = F2(
+	function (board, n) {
+		if ($author$project$Main$isChromatic(board.a)) {
+			return $author$project$Main$noteName(n);
+		} else {
+			var pc = A2($elm$core$Basics$modBy, 12, n);
+			return A2(
+				$elm$core$Maybe$withDefault,
+				$author$project$Main$noteName(n),
+				A2(
+					$elm$core$Maybe$map,
+					$elm$core$Tuple$second,
+					$elm$core$List$head(
+						A2(
+							$elm$core$List$filter,
+							function (_v0) {
+								var p = _v0.a;
+								return _Utils_eq(p, pc);
+							},
+							A3(
+								$elm$core$List$map2,
+								$elm$core$Tuple$pair,
+								$author$project$Main$scaleNotes(board),
+								$author$project$Main$spelledNotes(board))))));
+		}
+	});
+var $author$project$Main$degreeChordName = F2(
+	function (board, dc) {
+		return _Utils_ap(
+			A2($author$project$Main$spelledName, board, dc.d),
+			function () {
+				var _v0 = dc.a8;
+				switch (_v0.$) {
+					case 44:
+						return 'm';
+					case 39:
+						return '°';
+					case 40:
+						return '+';
+					default:
+						return '';
+				}
+			}());
+	});
+var $author$project$Main$noteChipWith = F3(
+	function (strong, note, degree) {
+		var color = strong ? 'var(--text)' : 'var(--text-2)';
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					A2($elm$html$Html$Attributes$style, 'display', 'inline-flex'),
+					A2($elm$html$Html$Attributes$style, 'flex-direction', 'column'),
+					A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
+					A2($elm$html$Html$Attributes$style, 'line-height', '1.15'),
+					A2($elm$html$Html$Attributes$style, 'min-width', '16px')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							A2($elm$html$Html$Attributes$style, 'font-size', '13px'),
+							A2($elm$html$Html$Attributes$style, 'font-weight', '600'),
+							A2($elm$html$Html$Attributes$style, 'color', color)
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(note)
+						])),
+					A2(
+					$elm$html$Html$span,
+					_List_fromArray(
+						[
+							A2($elm$html$Html$Attributes$style, 'font-size', '10px'),
+							A2($elm$html$Html$Attributes$style, 'color', color),
+							A2($elm$html$Html$Attributes$style, 'opacity', '0.75')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(degree)
+						]))
+				]));
+	});
+var $author$project$Main$romanNumeral = F2(
+	function (scale, degree) {
+		var numeral = A2(
+			$elm$core$Maybe$withDefault,
+			'?',
+			$elm$core$List$head(
+				A2(
+					$elm$core$List$drop,
+					degree,
+					_List_fromArray(
+						['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']))));
+		var intervals = $author$project$Main$dedupeInts(
+			$author$project$Main$scaleIntervals(scale));
+		var off = A2(
+			$elm$core$Basics$modBy,
+			12,
+			(A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$head(
+					A2($elm$core$List$drop, degree, intervals))) - A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$head(
+					A2(
+						$elm$core$List$drop,
+						degree,
+						_List_fromArray(
+							[0, 2, 4, 5, 7, 9, 11]))))) + 6) - 6;
+		var accidental = ($elm$core$Basics$abs(off) > 2) ? '' : A2(
+			$elm$core$Maybe$withDefault,
+			'',
+			$elm$core$List$head(
+				A2(
+					$elm$core$List$drop,
+					off + 2,
+					_List_fromArray(
+						['𝄫', '♭', '', '♯', '𝄪']))));
+		var _v0 = A2(
+			$elm$core$Maybe$map,
+			function ($) {
+				return $.a8;
+			},
+			A3($author$project$Main$degreeChord, scale, 0, degree));
+		_v0$3:
+		while (true) {
+			if (!_v0.$) {
+				switch (_v0.a.$) {
+					case 44:
+						var _v1 = _v0.a;
+						return _Utils_ap(
+							accidental,
+							$elm$core$String$toLower(numeral));
+					case 39:
+						var _v2 = _v0.a;
+						return accidental + ($elm$core$String$toLower(numeral) + '°');
+					case 40:
+						var _v3 = _v0.a;
+						return accidental + (numeral + '+');
+					default:
+						break _v0$3;
+				}
+			} else {
+				break _v0$3;
+			}
+		}
+		return _Utils_ap(accidental, numeral);
+	});
+var $author$project$Main$degreeChordChips = F2(
+	function (board, dc) {
+		var tone = F2(
+			function (interval, label) {
+				return A3(
+					$author$project$Main$noteChipWith,
+					true,
+					A2($author$project$Main$spelledName, board, dc.d + interval),
+					label);
+			});
+		var thirdLabel = (dc.ap === 3) ? '♭3' : '3';
+		var fifthLabel = function () {
+			var _v0 = dc.am;
+			switch (_v0) {
+				case 6:
+					return '♭5';
+				case 8:
+					return '♯5';
+				default:
+					return '5';
+			}
+		}();
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					A2($elm$html$Html$Attributes$style, 'display', 'flex'),
+					A2($elm$html$Html$Attributes$style, 'align-items', 'center'),
+					A2($elm$html$Html$Attributes$style, 'gap', '0 10px'),
+					A2($elm$html$Html$Attributes$style, 'padding-left', '12px'),
+					A2($elm$html$Html$Attributes$style, 'border-left', '1px solid var(--btn-bd)')
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							A2($elm$html$Html$Attributes$style, 'display', 'inline-flex'),
+							A2($elm$html$Html$Attributes$style, 'align-items', 'baseline'),
+							A2($elm$html$Html$Attributes$style, 'gap', '6px'),
+							A2($elm$html$Html$Attributes$style, 'line-height', '1.2'),
+							A2($elm$html$Html$Attributes$style, 'margin-right', '2px')
+						]),
+					_List_fromArray(
+						[
+							A2(
+							$elm$html$Html$span,
+							_List_fromArray(
+								[
+									A2($elm$html$Html$Attributes$style, 'font-size', '13px'),
+									A2($elm$html$Html$Attributes$style, 'color', 'var(--text-2)')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(
+									A2($author$project$Main$romanNumeral, board.a, dc.O))
+								])),
+							A2(
+							$elm$html$Html$span,
+							_List_fromArray(
+								[
+									A2($elm$html$Html$Attributes$style, 'font-size', '18px'),
+									A2($elm$html$Html$Attributes$style, 'font-weight', '600')
+								]),
+							_List_fromArray(
+								[
+									$elm$html$Html$text(
+									A2($author$project$Main$degreeChordName, board, dc))
+								]))
+						])),
+					A2(tone, 0, 'R'),
+					A2(tone, dc.ap, thirdLabel),
+					A2(tone, dc.am, fifthLabel)
+				]));
+	});
+var $author$project$Main$customLabel = F2(
+	function (base, i) {
+		return A2(
+			$elm$core$Maybe$withDefault,
+			A2(
+				$elm$core$Maybe$withDefault,
+				'',
+				$elm$core$List$head(
+					A2(
+						$elm$core$List$drop,
+						i,
+						_List_fromArray(
+							['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'])))),
+			A2(
+				$elm$core$Maybe$map,
+				$elm$core$Tuple$second,
+				$elm$core$List$head(
+					A2(
+						$elm$core$List$filter,
+						function (_v1) {
+							var j = _v1.a;
+							var lbl = _v1.b;
+							return _Utils_eq(j, i) && (lbl !== '');
+						},
+						A3(
+							$elm$core$List$map2,
+							$elm$core$Tuple$pair,
+							$author$project$Main$scaleIntervals(base),
+							$author$project$Main$intervalLabels(base))))));
+	});
+var $author$project$Main$intervalLabels = function (st) {
+	intervalLabels:
+	while (true) {
+		switch (st.$) {
+			case 0:
+				return _List_fromArray(
+					['R', '2', '3', '5', '6']);
+			case 1:
+				return _List_fromArray(
+					['R', '♭3', '4', '5', '♭7']);
+			case 2:
+				return _List_fromArray(
+					['R', '2', '♭3', '3', '5', '6']);
+			case 3:
+				return _List_fromArray(
+					['R', '2', '3', '4', '5', '6', '7']);
+			case 8:
+				return _List_fromArray(
+					['R', '2', '♭3', '4', '5', '♭6', '♭7']);
+			case 4:
+				return _List_fromArray(
+					['R', '2', '♭3', '4', '5', '6', '♭7']);
+			case 7:
+				return _List_fromArray(
+					['R', '2', '3', '4', '5', '6', '♭7']);
+			case 5:
+				return _List_fromArray(
+					['R', '♭2', '♭3', '4', '5', '♭6', '♭7']);
+			case 6:
+				return _List_fromArray(
+					['R', '2', '3', '♯4', '5', '6', '7']);
+			case 9:
+				return _List_fromArray(
+					['R', '♭2', '♭3', '4', '♭5', '♭6', '♭7']);
+			case 10:
+				return _List_fromArray(
+					['R', '♭3', '4', '♭5', '5', '♭7']);
+			case 11:
+				return _List_fromArray(
+					['R', '2', '3', '5', '♭7']);
+			case 12:
+				return _List_fromArray(
+					['R', '♭3', '4', '5', '6']);
+			case 13:
+				return _List_fromArray(
+					['R', '2', '3', '4', '5', '♭6', '7']);
+			case 14:
+				return _List_fromArray(
+					['R', '2', '♭3', '4', '5', '♭6', '7']);
+			case 15:
+				return _List_fromArray(
+					['R', '2', '♭3', '♯4', '5', '6', '♭7']);
+			case 16:
+				return _List_fromArray(
+					['R', '♭2', '3', '4', '5', '♭6', '♭7']);
+			case 17:
+				return _List_fromArray(
+					['R', '2', '3', '4', '5', '♭6', '♭7']);
+			case 18:
+				return _List_fromArray(
+					['R', '2', '♭3', '4', '5', '6', '7']);
+			case 19:
+				return _List_fromArray(
+					['R', '♭2', '♭3', '4', '5', '6', '♭7']);
+			case 20:
+				return _List_fromArray(
+					['R', '2', '3', '♯4', '♯5', '6', '7']);
+			case 21:
+				return _List_fromArray(
+					['R', '2', '3', '♯4', '5', '6', '♭7']);
+			case 22:
+				return _List_fromArray(
+					['R', '2', '♭3', '4', '♭5', '♭6', '♭7']);
+			case 23:
+				return _List_fromArray(
+					['R', '♭2', '♯2', '3', '♭5', '♯5', '♭7']);
+			case 24:
+				return _List_fromArray(
+					['R', '2', '3', '4', '5', '6', '♭7', '7']);
+			case 25:
+				return _List_fromArray(
+					['R', '2', '3', '4', '5', '♭6', '6', '7']);
+			case 26:
+				return _List_fromArray(
+					['R', '2', '♭3', '3', '4', '5', '6', '♭7']);
+			case 27:
+				return _List_fromArray(
+					['R', '♭2', '♯2', '3', '♯4', '5', '6', '♭7']);
+			case 28:
+				return _List_fromArray(
+					['R', '2', '♭3', '4', '♭5', '♭6', '6', '7']);
+			case 29:
+				return _List_fromArray(
+					['R', '2', '3', '♯4', '♯5', '♭7']);
+			case 30:
+				return _List_fromArray(
+					['R', '♭2', '3', '4', '5', '♭6', '7']);
+			case 31:
+				return _List_fromArray(
+					['R', '2', '♭3', '♯4', '5', '♭6', '7']);
+			case 32:
+				return _List_fromArray(
+					['R', '2', '♭3', '5', '♭6']);
+			case 33:
+				return _List_fromArray(
+					['R', '♭2', '4', '5', '♭7']);
+			case 34:
+				return A2($elm$core$List$repeat, 12, '');
+			case 35:
+				return A2($elm$core$List$repeat, 12, '');
+			case 36:
+				return _List_Nil;
+			case 37:
+				return _List_fromArray(
+					['R', '3', '5']);
+			case 38:
+				return _List_fromArray(
+					['R', '♭3', '5']);
+			case 39:
+				return _List_fromArray(
+					['R', '♭3', '♭5']);
+			case 40:
+				return _List_fromArray(
+					['R', '3', '♯5']);
+			case 41:
+				return _List_fromArray(
+					['R', '2', '5']);
+			case 42:
+				return _List_fromArray(
+					['R', '4', '5']);
+			case 43:
+				return _List_fromArray(
+					['R', '3', '5']);
+			case 44:
+				return _List_fromArray(
+					['R', '♭3', '5']);
+			case 45:
+				return _List_fromArray(
+					['R', '3', '5', '♭7']);
+			case 46:
+				return _List_fromArray(
+					['R', '3', '5', '7']);
+			case 47:
+				return _List_fromArray(
+					['R', '♭3', '5', '♭7']);
+			case 48:
+				return _List_fromArray(
+					['R', '5']);
+			case 49:
+				return _List_fromArray(
+					['R', '5']);
+			case 50:
+				return _List_fromArray(
+					['R', '♭5']);
+			case 51:
+				return _List_fromArray(
+					['R', '5']);
+			case 52:
+				return _List_fromArray(
+					['R', '9', '5']);
+			case 53:
+				return _List_fromArray(
+					['R', '5']);
+			case 54:
+				return _List_fromArray(
+					['R', '6']);
+			case 55:
+				return _List_fromArray(
+					['R']);
+			case 56:
+				return _List_fromArray(
+					['R', '3', '5', '7']);
+			case 57:
+				return _List_fromArray(
+					['R', '3', '5', '♭7']);
+			case 58:
+				return _List_fromArray(
+					['R', '♭3', '5', '♭7']);
+			case 59:
+				return _List_fromArray(
+					['R', '♭3', '♭5', '♭7']);
+			case 60:
+				return _List_fromArray(
+					['R', '♭3', '♭5', '♭♭7']);
+			case 61:
+				var base = st.a;
+				var $temp$st = base;
+				st = $temp$st;
+				continue intervalLabels;
+			case 62:
+				var base = st.a;
+				var $temp$st = base;
+				st = $temp$st;
+				continue intervalLabels;
+			default:
+				var base = st.a;
+				var intervals = st.b;
+				return A2(
+					$elm$core$List$map,
+					$author$project$Main$customLabel(base),
+					intervals);
+		}
+	}
+};
+var $elm$core$List$map3 = _List_map3;
 var $author$project$Main$rootSpelling = F2(
 	function (scale, root) {
 		return $author$project$Main$isChromatic(scale) ? $author$project$Main$noteName(root) : A3(
@@ -15115,25 +15558,6 @@ var $author$project$Main$scaleTitle = function (scale) {
 		}
 	}
 };
-var $author$project$Main$spell = F2(
-	function (root, scale) {
-		var rootLi = A2($author$project$Main$bestRootLetterIndex, root, scale);
-		return A3(
-			$elm$core$List$map2,
-			F2(
-				function (i, d) {
-					return A3(
-						$author$project$Main$spellDegree,
-						rootLi,
-						d,
-						A2($elm$core$Basics$modBy, 12, root + i));
-				}),
-			$author$project$Main$scaleIntervals(scale),
-			$author$project$Main$scaleDegrees(scale));
-	});
-var $author$project$Main$spelledNotes = function (board) {
-	return A2($author$project$Main$spell, board.g, board.a);
-};
 var $author$project$Main$stringSetLabel = function (set) {
 	if (!set.$) {
 		return 'all string sets';
@@ -15145,23 +15569,61 @@ var $author$project$Main$stringSetLabel = function (set) {
 };
 var $author$project$Main$scaleTitleParts = function (board) {
 	var scaleName = _Utils_ap(
-		_Utils_eq(board.a, $author$project$Main$Blank) ? '' : (A2($author$project$Main$rootSpelling, board.a, board.g) + ' '),
+		_Utils_eq(board.a, $author$project$Main$Blank) ? '' : (A2($author$project$Main$rootSpelling, board.a, board.d) + ' '),
 		$author$project$Main$scaleTitle(board.a));
 	var detail = _Utils_eq(board.a, $author$project$Main$Blank) ? _List_Nil : ($author$project$Main$isChromatic(board.a) ? _List_fromArray(
 		[
 			$author$project$Main$aside(
-			'Every note on the neck · ' + (($author$project$Main$hueless(board) ? '' : 'hue = note · ') + ((_Utils_eq(board.a, $author$project$Main$ChromaticMajor) ? '3 · 5 · 7' : '♭3 · 5 · ♭7') + (' from ' + $author$project$Main$noteName(board.g)))))
+			'Every note on the neck · ' + (($author$project$Main$hueless(board) ? '' : 'hue = note · ') + ((_Utils_eq(board.a, $author$project$Main$ChromaticMajor) ? '3 · 5 · 7' : '♭3 · 5 · ♭7') + (' from ' + $author$project$Main$noteName(board.d)))))
 		]) : _Utils_ap(
-		A3(
-			$elm$core$List$map2,
-			$author$project$Main$noteChip,
+		A4(
+			$elm$core$List$map3,
+			F3(
+				function (pc, note, degree) {
+					return A3(
+						$author$project$Main$noteChipWith,
+						function () {
+							var _v0 = board.af;
+							if (!_v0.$) {
+								var dc = _v0.a;
+								return A2(
+									$elm$core$List$member,
+									pc,
+									A2(
+										$elm$core$List$map,
+										function (t) {
+											return A2($elm$core$Basics$modBy, 12, dc.d + t);
+										},
+										_List_fromArray(
+											[0, dc.ap, dc.am])));
+							} else {
+								return false;
+							}
+						}(),
+						note,
+						degree);
+				}),
+			$author$project$Main$scaleNotes(board),
 			$author$project$Main$spelledNotes(board),
 			$author$project$Main$intervalLabels(board.a)),
-		$author$project$Main$isTriad(board.a) ? _List_fromArray(
-			[
-				$author$project$Main$aside(
-				$author$project$Main$stringSetLabel(board.B))
-			]) : _List_Nil));
+		_Utils_ap(
+			$author$project$Main$isTriad(board.a) ? _List_fromArray(
+				[
+					$author$project$Main$aside(
+					$author$project$Main$stringSetLabel(board.z))
+				]) : _List_Nil,
+			function () {
+				var _v1 = board.af;
+				if (!_v1.$) {
+					var dc = _v1.a;
+					return _List_fromArray(
+						[
+							A2($author$project$Main$degreeChordChips, board, dc)
+						]);
+				} else {
+					return _List_Nil;
+				}
+			}())));
 	return _List_fromArray(
 		[
 			A2(
@@ -15227,6 +15689,176 @@ var $author$project$Main$scaleHeadingButton = F3(
 						$author$project$Main$chevron(open)
 					])));
 	});
+var $author$project$Main$SetDegree = F2(
+	function (a, b) {
+		return {$: 4, a: a, b: b};
+	});
+var $author$project$Main$degreeChordLabel = F2(
+	function (board, degree) {
+		return A2(
+			$elm$core$Maybe$map,
+			$author$project$Main$degreeChordName(board),
+			A3($author$project$Main$degreeChord, board.a, board.d, degree));
+	});
+var $author$project$Main$degreeButton = F3(
+	function (slot, board, degree) {
+		var active = _Utils_eq(
+			A2(
+				$elm$core$Maybe$map,
+				function ($) {
+					return $.O;
+				},
+				board.af),
+			degree);
+		var target = active ? $elm$core$Maybe$Nothing : degree;
+		if (degree.$ === 1) {
+			return A2(
+				$elm$html$Html$button,
+				_Utils_ap(
+					_List_fromArray(
+						[
+							$elm$html$Html$Events$onClick(
+							A2($author$project$Main$SetDegree, slot, $elm$core$Maybe$Nothing)),
+							A2($elm$html$Html$Attributes$style, 'min-width', '56px'),
+							A2($elm$html$Html$Attributes$style, 'align-self', 'stretch')
+						]),
+					$author$project$Main$buttonBaseStyle(active)),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('None')
+					]));
+		} else {
+			var d = degree.a;
+			var name = A2($author$project$Main$degreeChordLabel, board, d);
+			return A2(
+				$elm$html$Html$button,
+				_Utils_ap(
+					_List_fromArray(
+						[
+							$elm$html$Html$Events$onClick(
+							A2($author$project$Main$SetDegree, slot, target)),
+							A2($elm$html$Html$Attributes$style, 'min-width', '48px'),
+							A2($elm$html$Html$Attributes$style, 'padding', '3px 8px'),
+							A2($elm$html$Html$Attributes$style, 'line-height', '1.15'),
+							$elm$html$Html$Attributes$disabled(
+							_Utils_eq(name, $elm$core$Maybe$Nothing)),
+							$elm$html$Html$Attributes$title(
+							function () {
+								if (!name.$) {
+									var n = name.a;
+									return 'Show the ' + (n + ' chord\u0027s CAGED shapes over the scale');
+								} else {
+									return 'This degree\u0027s thirds do not stack into a triad';
+								}
+							}())
+						]),
+					_Utils_ap(
+						$author$project$Main$buttonBaseStyle(active),
+						_Utils_eq(name, $elm$core$Maybe$Nothing) ? _List_fromArray(
+							[
+								A2($elm$html$Html$Attributes$style, 'opacity', '0.45'),
+								A2($elm$html$Html$Attributes$style, 'cursor', 'default')
+							]) : _List_Nil)),
+				_List_fromArray(
+					[
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								A2($elm$html$Html$Attributes$style, 'font-size', '15px')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								A2($author$project$Main$romanNumeral, board.a, d))
+							])),
+						A2(
+						$elm$html$Html$div,
+						_List_fromArray(
+							[
+								A2($elm$html$Html$Attributes$style, 'font-size', '11px'),
+								A2($elm$html$Html$Attributes$style, 'opacity', '0.8')
+							]),
+						_List_fromArray(
+							[
+								$elm$html$Html$text(
+								A2($elm$core$Maybe$withDefault, '—', name))
+							]))
+					]));
+		}
+	});
+var $author$project$Main$scaleGroup = F2(
+	function (caption, buttons) {
+		return A2(
+			$elm$html$Html$div,
+			_List_fromArray(
+				[
+					A2($elm$html$Html$Attributes$style, 'background', 'var(--group-bg)'),
+					A2($elm$html$Html$Attributes$style, 'border-radius', '8px'),
+					A2($elm$html$Html$Attributes$style, 'padding', '6px 6px 6px 8px')
+				]),
+			_List_fromArray(
+				[
+					$elm$core$String$isEmpty(caption) ? $elm$html$Html$text('') : A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							A2($elm$html$Html$Attributes$style, 'font-size', '11px'),
+							A2($elm$html$Html$Attributes$style, 'color', 'var(--text-2)'),
+							A2($elm$html$Html$Attributes$style, 'font-weight', '600'),
+							A2($elm$html$Html$Attributes$style, 'text-transform', 'uppercase'),
+							A2($elm$html$Html$Attributes$style, 'letter-spacing', '0.06em'),
+							A2($elm$html$Html$Attributes$style, 'margin', '0 0 5px 1px')
+						]),
+					_List_fromArray(
+						[
+							$elm$html$Html$text(caption)
+						])),
+					A2(
+					$elm$html$Html$div,
+					_List_fromArray(
+						[
+							A2($elm$html$Html$Attributes$style, 'display', 'flex'),
+							A2($elm$html$Html$Attributes$style, 'flex-wrap', 'wrap'),
+							A2($elm$html$Html$Attributes$style, 'row-gap', '4px')
+						]),
+					buttons)
+				]));
+	});
+var $author$project$Main$inKeyGroup = function (model) {
+	var slot = A2($author$project$Main$clampIndex, model.e, model.j);
+	var board = $author$project$Main$activeBoard(model);
+	return $author$project$Main$hasDegreeChords(board.a) ? A2(
+		$author$project$Main$scaleGroup,
+		'In ' + (A2($author$project$Main$rootSpelling, board.a, board.d) + (' ' + $author$project$Main$scaleTitle(board.a))),
+		A2(
+			$elm$core$List$cons,
+			A3($author$project$Main$degreeButton, slot, board, $elm$core$Maybe$Nothing),
+			A2(
+				$elm$core$List$map,
+				A2(
+					$elm$core$Basics$composeL,
+					A2($author$project$Main$degreeButton, slot, board),
+					$elm$core$Maybe$Just),
+				A2($elm$core$List$range, 0, 6)))) : A2(
+		$author$project$Main$scaleGroup,
+		'In key',
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$span,
+				_List_fromArray(
+					[
+						A2($elm$html$Html$Attributes$style, 'font-size', '13px'),
+						A2($elm$html$Html$Attributes$style, 'color', 'var(--text-2)'),
+						A2($elm$html$Html$Attributes$style, 'padding', '6px 4px')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Pick a seven-note scale, such as Major, to see the chords in its key.')
+					]))
+			]));
+};
 var $author$project$Main$pickerCards = function (groups) {
 	return A2(
 		$elm$html$Html$div,
@@ -15239,14 +15871,14 @@ var $author$project$Main$pickerCards = function (groups) {
 		groups);
 };
 var $author$project$Main$SetPickerTab = function (a) {
-	return {$: 14, a: a};
+	return {$: 15, a: a};
 };
 var $author$project$Main$pickerTabs = function (model) {
 	var current = $author$project$Main$tabOf(
 		$author$project$Main$activeNeck(model).a);
 	var tab = F2(
 		function (t, lbl) {
-			var on = _Utils_eq(model.au, t);
+			var on = _Utils_eq(model.H, t);
 			return A2(
 				$elm$html$Html$button,
 				_List_fromArray(
@@ -15326,7 +15958,7 @@ var $author$project$Main$rootButton = F2(
 						A2($elm$html$Html$Attributes$style, 'min-width', '44px')
 					]),
 				$author$project$Main$buttonBaseStyle(
-					_Utils_eq(neck.g, n))),
+					_Utils_eq(neck.d, n))),
 			_List_fromArray(
 				[
 					$elm$html$Html$text(
@@ -15371,44 +16003,6 @@ var $author$project$Main$scaleButton = F3(
 			_List_fromArray(
 				[
 					$elm$html$Html$text(lbl)
-				]));
-	});
-var $author$project$Main$scaleGroup = F2(
-	function (caption, buttons) {
-		return A2(
-			$elm$html$Html$div,
-			_List_fromArray(
-				[
-					A2($elm$html$Html$Attributes$style, 'background', 'var(--group-bg)'),
-					A2($elm$html$Html$Attributes$style, 'border-radius', '8px'),
-					A2($elm$html$Html$Attributes$style, 'padding', '6px 6px 6px 8px')
-				]),
-			_List_fromArray(
-				[
-					$elm$core$String$isEmpty(caption) ? $elm$html$Html$text('') : A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							A2($elm$html$Html$Attributes$style, 'font-size', '11px'),
-							A2($elm$html$Html$Attributes$style, 'color', 'var(--text-2)'),
-							A2($elm$html$Html$Attributes$style, 'font-weight', '600'),
-							A2($elm$html$Html$Attributes$style, 'text-transform', 'uppercase'),
-							A2($elm$html$Html$Attributes$style, 'letter-spacing', '0.06em'),
-							A2($elm$html$Html$Attributes$style, 'margin', '0 0 5px 1px')
-						]),
-					_List_fromArray(
-						[
-							$elm$html$Html$text(caption)
-						])),
-					A2(
-					$elm$html$Html$div,
-					_List_fromArray(
-						[
-							A2($elm$html$Html$Attributes$style, 'display', 'flex'),
-							A2($elm$html$Html$Attributes$style, 'flex-wrap', 'wrap'),
-							A2($elm$html$Html$Attributes$style, 'row-gap', '4px')
-						]),
-					buttons)
 				]));
 	});
 var $author$project$Main$shapeGroup = function (model) {
@@ -15508,7 +16102,7 @@ var $author$project$Main$scalePicker = function (model) {
 					[
 						$author$project$Main$pickerTabs(model),
 						function () {
-						var _v0 = model.au;
+						var _v0 = model.H;
 						switch (_v0) {
 							case 0:
 								return $author$project$Main$pickerCards(
@@ -15595,6 +16189,7 @@ var $author$project$Main$scalePicker = function (model) {
 								return $author$project$Main$pickerCards(
 									_List_fromArray(
 										[
+											$author$project$Main$inKeyGroup(model),
 											A2(
 											$author$project$Main$scaleGroup,
 											'CAGED shapes',
@@ -15718,7 +16313,7 @@ var $author$project$Main$stringSetButton = F4(
 						A2($elm$html$Html$Attributes$style, 'min-width', '80px')
 					]),
 				$author$project$Main$buttonBaseStyle(
-					_Utils_eq(board.B, set))),
+					_Utils_eq(board.z, set))),
 			_List_fromArray(
 				[
 					$elm$html$Html$text(lbl)
@@ -15741,7 +16336,7 @@ var $author$project$Main$viewScaleTitle = function (board) {
 };
 var $author$project$Main$neckHeading = F3(
 	function (model, slot, board) {
-		var open = model.ac && _Utils_eq(slot, model.k);
+		var open = model.P && _Utils_eq(slot, model.j);
 		return A2(
 			$elm$html$Html$div,
 			_List_Nil,
@@ -15796,7 +16391,7 @@ var $author$project$Main$neckHeading = F3(
 				]));
 	});
 var $author$project$Main$RemoveNeck = function (a) {
-	return {$: 18, a: a};
+	return {$: 19, a: a};
 };
 var $author$project$Main$removeNeckButton = function (i) {
 	return A2(
@@ -15958,6 +16553,48 @@ var $author$project$Main$anchorOpen = function (t) {
 		(A2($author$project$Main$openString, t, a) + $author$project$Main$referenceOpen(6)) - $author$project$Main$referenceOpen(a));
 };
 var $author$project$Main$boxWindow = _Utils_Tuple2(-1, 3);
+var $author$project$Main$fifthInterval = function (scale) {
+	fifthInterval:
+	while (true) {
+		switch (scale.$) {
+			case 39:
+				return 6;
+			case 40:
+				return 8;
+			case 50:
+				return 6;
+			case 59:
+				return 6;
+			case 60:
+				return 6;
+			case 61:
+				var base = scale.a;
+				var $temp$scale = base;
+				scale = $temp$scale;
+				continue fifthInterval;
+			case 62:
+				var base = scale.a;
+				var $temp$scale = base;
+				scale = $temp$scale;
+				continue fifthInterval;
+			case 63:
+				var base = scale.a;
+				var intervals = scale.b;
+				if (A2(
+					$elm$core$List$member,
+					$author$project$Main$fifthInterval(base),
+					intervals)) {
+					var $temp$scale = base;
+					scale = $temp$scale;
+					continue fifthInterval;
+				} else {
+					return 7;
+				}
+			default:
+				return 7;
+		}
+	}
+};
 var $elm$core$List$minimum = function (list) {
 	if (list.b) {
 		var x = list.a;
@@ -16312,7 +16949,8 @@ var $author$project$Main$chordSearch = F4(
 				[
 					0,
 					$author$project$Main$thirdOf(scale),
-					$author$project$Main$seventhOf(scale)
+					$author$project$Main$seventhOf(scale),
+					($author$project$Main$fifthInterval(scale) === 7) ? (-1) : $author$project$Main$fifthInterval(scale)
 				]));
 		var holds = function (notes) {
 			return A2(
@@ -16451,9 +17089,9 @@ var $author$project$Main$cagedVoicings = F3(
 					$elm$core$Maybe$map,
 					function (notes) {
 						return {
-							ar: shapeOf(b),
+							aw: shapeOf(b),
 							q: notes,
-							a5: radius(
+							ba: radius(
 								shapeOf(b))
 						};
 					},
@@ -16484,990 +17122,16 @@ var $author$project$Main$cagedVoicings = F3(
 				_List_fromArray(
 					[-1, 0, 1])));
 	});
-var $author$project$Main$anchorScaleSet = function (scale) {
-	return A2(
-		$elm$core$List$map,
-		function (i) {
-			return A2(
-				$elm$core$Basics$modBy,
-				12,
-				i + $author$project$Main$anchorOffset(scale));
-		},
-		$author$project$Main$scaleIntervals(scale));
-};
-var $author$project$Main$deriveBox = F3(
-	function (tuning, scale, b) {
-		var strings = A2(
-			$elm$core$List$range,
-			1,
-			$author$project$Main$stringCount(tuning));
-		var scaleSet = $author$project$Main$anchorScaleSet(scale);
-		var degreeAt = F2(
-			function (s, off) {
-				return A2(
-					$elm$core$Basics$modBy,
-					12,
-					(A2($author$project$Main$openString, tuning, s) - $author$project$Main$anchorOpen(tuning)) + off);
-			});
-		var inScale = F2(
-			function (s, off) {
-				return A2(
-					$elm$core$List$member,
-					A2(degreeAt, s, off),
-					scaleSet);
-			});
-		var anchor = $author$project$Main$pentAnchor(b);
-		var _v0 = $author$project$Main$boxWindow;
-		var loOff = _v0.a;
-		var hiOff = _v0.b;
-		var lo = anchor + loOff;
-		var degreesIn = function (upper) {
-			return A3(
-				$elm$core$List$foldl,
-				F2(
-					function (d, acc) {
-						return A2($elm$core$List$member, d, acc) ? acc : A2($elm$core$List$cons, d, acc);
-					}),
-				_List_Nil,
-				A2(
-					$elm$core$List$concatMap,
-					function (s) {
-						return A2(
-							$elm$core$List$filterMap,
-							function (off) {
-								return A2(inScale, s, off) ? $elm$core$Maybe$Just(
-									A2(degreeAt, s, off)) : $elm$core$Maybe$Nothing;
-							},
-							A2(
-								$elm$core$List$range,
-								lo + A2($author$project$Main$stringShift, tuning, s),
-								upper + A2($author$project$Main$stringShift, tuning, s)));
-					},
-					strings));
-		};
-		var grow = function (upper) {
-			grow:
-			while (true) {
-				if ((_Utils_cmp(
-					$elm$core$List$length(
-						degreesIn(upper)),
-					$elm$core$List$length(scaleSet)) > -1) || ((upper - lo) >= 24)) {
-					return upper;
-				} else {
-					var $temp$upper = upper + 1;
-					upper = $temp$upper;
-					continue grow;
-				}
-			}
-		};
-		var hi = grow(anchor + hiOff);
-		var forString = function (s) {
-			var offs = A2(
-				$elm$core$List$filter,
-				inScale(s),
-				A2(
-					$elm$core$List$range,
-					lo + A2($author$project$Main$stringShift, tuning, s),
-					hi + A2($author$project$Main$stringShift, tuning, s)));
-			return A3(
-				$elm$core$Maybe$map2,
-				F2(
-					function (loF, hiF) {
-						return _Utils_Tuple3(s, loF, hiF);
-					}),
-				$elm$core$List$minimum(offs),
-				$elm$core$List$maximum(offs));
-		};
-		return A2($elm$core$List$filterMap, forString, strings);
-	});
-var $author$project$Main$diagonalAnchor = F3(
-	function (tuning, scale, root) {
-		var lowE = $author$project$Main$anchorOpen(tuning);
-		var _v0 = $author$project$Main$boxedOf(scale);
-		if (_v0.$ === 10) {
-			return A2($elm$core$Basics$modBy, 12, (root + 3) - lowE);
-		} else {
-			var base = _v0;
-			return A2(
-				$elm$core$Basics$modBy,
-				12,
-				(root - $author$project$Main$anchorOffset(base)) - lowE);
-		}
-	});
-var $author$project$Main$rootFret = function (board) {
-	var lowE = $author$project$Main$anchorOpen(board.b);
-	var _v0 = board.a;
-	return $author$project$Main$isDiagonal(board.a) ? A3($author$project$Main$diagonalAnchor, board.b, board.a, board.g) : A2(
-		$elm$core$Basics$modBy,
-		12,
-		(board.g - $author$project$Main$anchorOffset(board.a)) - lowE);
-};
-var $author$project$Main$boxSpan = F3(
-	function (board, b, octave) {
-		var shift = $author$project$Main$rootFret(board) + (12 * octave);
-		var cells = A3($author$project$Main$deriveBox, board.b, board.a, b);
-		return _Utils_Tuple2(
-			shift + A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$elm$core$List$minimum(
-					A2(
-						$elm$core$List$map,
-						function (_v0) {
-							var lo = _v0.b;
-							return lo;
-						},
-						cells))),
-			shift + A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$elm$core$List$maximum(
-					A2(
-						$elm$core$List$map,
-						function (_v1) {
-							var hi = _v1.c;
-							return hi;
-						},
-						cells))));
-	});
-var $author$project$Main$isMuted = F2(
-	function (lit, key) {
-		if (lit.$ === 1) {
-			return false;
-		} else {
-			var keys = lit.a;
-			return !A2($elm$core$List$member, key, keys);
-		}
-	});
-var $author$project$Main$pointsAttr = function (verts) {
-	return A2(
-		$elm$core$String$join,
-		' ',
-		A2(
-			$elm$core$List$map,
-			function (_v0) {
-				var x = _v0.a;
-				var y = _v0.b;
-				return $elm$core$String$fromFloat(x) + (',' + $elm$core$String$fromFloat(y));
-			},
-			verts));
-};
-var $elm$svg$Svg$polygon = $elm$svg$Svg$trustedNode('polygon');
-var $author$project$Main$fretCenterX = function (f) {
-	return (f <= 0) ? (($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * (f - 0.5))) : (($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * (f - 0.5)));
-};
-var $author$project$Main$topMargin = 30;
-var $author$project$Main$stringY = function (s) {
-	return $author$project$Main$topMargin + ($author$project$Main$stringSpacing * (s - 1));
-};
-var $author$project$Main$polygonVerts = function (positions) {
-	var yMid = F2(
-		function (sa, sb) {
-			return ($author$project$Main$stringY(sa) + $author$project$Main$stringY(sb)) / 2;
-		});
-	var up = function (_v9) {
-		var _v10 = _v9.a;
-		var sa = _v10.a;
-		var loA = _v10.b;
-		var _v11 = _v9.b;
-		var sb = _v11.a;
-		var loB = _v11.b;
-		return _List_fromArray(
-			[
-				_Utils_Tuple2(
-				$author$project$Main$fretCenterX(loB),
-				A2(yMid, sa, sb)),
-				_Utils_Tuple2(
-				$author$project$Main$fretCenterX(loA),
-				A2(yMid, sa, sb))
-			]);
-	};
-	var rows = A2(
-		$elm$core$List$sortBy,
-		function (_v8) {
-			var str = _v8.a;
-			return str;
-		},
-		positions);
-	var pairs = A3(
-		$elm$core$List$map2,
-		$elm$core$Tuple$pair,
-		rows,
-		A2($elm$core$List$drop, 1, rows));
-	var pad = $author$project$Main$stringSpacing * 0.55;
-	var down = function (_v5) {
-		var _v6 = _v5.a;
-		var sa = _v6.a;
-		var hiA = _v6.c;
-		var _v7 = _v5.b;
-		var sb = _v7.a;
-		var hiB = _v7.c;
-		return _List_fromArray(
-			[
-				_Utils_Tuple2(
-				$author$project$Main$fretCenterX(hiA),
-				A2(yMid, sa, sb)),
-				_Utils_Tuple2(
-				$author$project$Main$fretCenterX(hiB),
-				A2(yMid, sa, sb))
-			]);
-	};
-	var _v0 = _Utils_Tuple2(
-		rows,
-		$elm$core$List$reverse(rows));
-	if (_v0.a.b && _v0.b.b) {
-		var _v1 = _v0.a;
-		var _v2 = _v1.a;
-		var top = _v2.a;
-		var loTop = _v2.b;
-		var hiTop = _v2.c;
-		var _v3 = _v0.b;
-		var _v4 = _v3.a;
-		var bottom = _v4.a;
-		var loBottom = _v4.b;
-		var hiBottom = _v4.c;
-		return _Utils_ap(
-			_List_fromArray(
-				[
-					_Utils_Tuple2(
-					$author$project$Main$fretCenterX(loTop),
-					$author$project$Main$stringY(top) - pad),
-					_Utils_Tuple2(
-					$author$project$Main$fretCenterX(hiTop),
-					$author$project$Main$stringY(top) - pad)
-				]),
-			_Utils_ap(
-				A2($elm$core$List$concatMap, down, pairs),
-				_Utils_ap(
-					_List_fromArray(
-						[
-							_Utils_Tuple2(
-							$author$project$Main$fretCenterX(hiBottom),
-							$author$project$Main$stringY(bottom) + pad),
-							_Utils_Tuple2(
-							$author$project$Main$fretCenterX(loBottom),
-							$author$project$Main$stringY(bottom) + pad)
-						]),
-					A2(
-						$elm$core$List$concatMap,
-						up,
-						$elm$core$List$reverse(pairs)))));
-	} else {
-		return _List_Nil;
-	}
-};
-var $author$project$Main$stripeId = F2(
-	function (_v0, _v1) {
-		var b1 = _v0.a;
-		var b2 = _v0.b;
-		var m1 = _v1.a;
-		var m2 = _v1.b;
-		var mark = function (m) {
-			return m ? 'm' : '';
-		};
-		return 'ovlp-' + ($elm$core$String$fromInt(b1) + (mark(m1) + ('-' + ($elm$core$String$fromInt(b2) + mark(m2)))));
-	});
-var $author$project$Main$stripeRef = F3(
-	function (prefix, pair, muting) {
-		return 'url(#' + (prefix + (A2($author$project$Main$stripeId, pair, muting) + ')'));
-	});
-var $author$project$Main$drawOverlapStripe = F4(
-	function (board, lit, _v0, octave) {
-		var b1 = _v0.a;
-		var b2 = _v0.b;
-		var fRoot = $author$project$Main$rootFret(board);
-		var shift = fRoot + (12 * octave);
-		var overlapPositions = A3(
-			$elm$core$List$map2,
-			F2(
-				function (_v3, _v4) {
-					var s = _v3.a;
-					var lo1 = _v3.b;
-					var hi1 = _v3.c;
-					var lo2 = _v4.b;
-					var hi2 = _v4.c;
-					return _Utils_Tuple3(
-						s,
-						A2($elm$core$Basics$max, lo1, lo2) + shift,
-						A2($elm$core$Basics$min, hi1, hi2) + shift);
-				}),
-			A3($author$project$Main$deriveBox, board.b, board.a, b1),
-			A3($author$project$Main$deriveBox, board.b, board.a, b2));
-		var hasRealOverlap = A2(
-			$elm$core$List$any,
-			function (_v2) {
-				var lo = _v2.b;
-				var hi = _v2.c;
-				return _Utils_cmp(hi, lo) > -1;
-			},
-			overlapPositions);
-		var inRange = A2(
-			$elm$core$List$any,
-			function (_v1) {
-				var lo = _v1.b;
-				var hi = _v1.c;
-				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
-			},
-			overlapPositions);
-		return (hasRealOverlap && inRange) ? $elm$core$Maybe$Just(
-			A2(
-				$elm$svg$Svg$polygon,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$points(
-						$author$project$Main$pointsAttr(
-							$author$project$Main$polygonVerts(overlapPositions))),
-						$elm$svg$Svg$Attributes$fill(
-						A3(
-							$author$project$Main$stripeRef,
-							board.aj,
-							_Utils_Tuple2(b1, b2),
-							_Utils_Tuple2(
-								A2(
-									$author$project$Main$isMuted,
-									lit,
-									_Utils_Tuple2(b1, octave)),
-								A2(
-									$author$project$Main$isMuted,
-									lit,
-									_Utils_Tuple2(b2, octave)))))
-					]),
-				_List_Nil)) : $elm$core$Maybe$Nothing;
-	});
-var $author$project$Main$boxFillOpacity = '0.55';
-var $author$project$Main$bounds = function (pts) {
-	var ys = A2($elm$core$List$map, $elm$core$Tuple$second, pts);
-	var xs = A2($elm$core$List$map, $elm$core$Tuple$first, pts);
-	var lo = A2(
-		$elm$core$Basics$composeR,
-		$elm$core$List$minimum,
-		$elm$core$Maybe$withDefault(0));
-	var hi = A2(
-		$elm$core$Basics$composeR,
-		$elm$core$List$maximum,
-		$elm$core$Maybe$withDefault(0));
-	return _Utils_Tuple2(
-		_Utils_Tuple2(
-			lo(xs),
-			hi(xs)),
-		_Utils_Tuple2(
-			lo(ys),
-			hi(ys)));
-};
-var $author$project$Main$boxFill = F2(
-	function (muted, b) {
-		return muted ? 'var(--box-off)' : $author$project$Main$boxColor(b);
-	});
-var $elm$svg$Svg$Attributes$fillOpacity = _VirtualDom_attribute('fill-opacity');
-var $author$project$Main$fretLineX = function (f) {
-	return ($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * f);
-};
-var $author$project$Main$hatchOrigin = _Utils_Tuple2(
-	$author$project$Main$fretLineX(0),
-	$author$project$Main$stringY(1));
-var $author$project$Main$hatchClipped = F4(
-	function (id, shape, box, b) {
-		return A2(
-			$elm$svg$Svg$g,
-			_List_Nil,
-			_List_fromArray(
-				[
-					A2(
-					$elm$svg$Svg$clipPath,
-					_List_fromArray(
-						[
-							$elm$svg$Svg$Attributes$id(id)
-						]),
-					shape),
-					A2(
-					$elm$svg$Svg$g,
-					_List_fromArray(
-						[
-							$elm$svg$Svg$Attributes$clipPath('url(#' + (id + ')'))
-						]),
-					_List_fromArray(
-						[
-							A3($author$project$Main$hatchTexture, b, $author$project$Main$hatchOrigin, box)
-						]))
-				]));
-	});
-var $author$project$Main$regionShape = F6(
-	function (board, key, opacity, muted, b, verts) {
-		return (!$author$project$Main$isMono(board)) ? A2(
-			$elm$svg$Svg$polygon,
-			_List_fromArray(
-				[
-					$elm$svg$Svg$Attributes$points(
-					$author$project$Main$pointsAttr(verts)),
-					$elm$svg$Svg$Attributes$fill(
-					A2($author$project$Main$boxFill, muted, b)),
-					$elm$svg$Svg$Attributes$fillOpacity(opacity)
-				]),
-			_List_Nil) : (muted ? A2($elm$svg$Svg$g, _List_Nil, _List_Nil) : A4(
-			$author$project$Main$hatchClipped,
-			board.aj + ('clip-' + key),
-			_List_fromArray(
-				[
-					A2(
-					$elm$svg$Svg$polygon,
-					_List_fromArray(
-						[
-							$elm$svg$Svg$Attributes$points(
-							$author$project$Main$pointsAttr(verts))
-						]),
-					_List_Nil)
-				]),
-			$author$project$Main$bounds(verts),
-			b));
-	});
-var $author$project$Main$drawSolidBox = F4(
-	function (board, lit, b, octave) {
-		var fRoot = $author$project$Main$rootFret(board);
-		var shift = fRoot + (12 * octave);
-		var positions = A2(
-			$elm$core$List$map,
-			function (_v1) {
-				var s = _v1.a;
-				var lo = _v1.b;
-				var hi = _v1.c;
-				return _Utils_Tuple3(s, lo + shift, hi + shift);
-			},
-			A3($author$project$Main$deriveBox, board.b, board.a, b));
-		var inRange = A2(
-			$elm$core$List$any,
-			function (_v0) {
-				var lo = _v0.b;
-				var hi = _v0.c;
-				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
-			},
-			positions);
-		return inRange ? $elm$core$Maybe$Just(
-			A6(
-				$author$project$Main$regionShape,
-				board,
-				'box-' + ($elm$core$String$fromInt(b) + ('_' + $elm$core$String$fromInt(octave))),
-				$author$project$Main$boxFillOpacity,
-				A2(
-					$author$project$Main$isMuted,
-					lit,
-					_Utils_Tuple2(b, octave)),
-				b,
-				$author$project$Main$polygonVerts(positions))) : $elm$core$Maybe$Nothing;
-	});
-var $author$project$Main$drawWrapOverlap = F3(
-	function (board, lit, octave) {
-		var fRoot = $author$project$Main$rootFret(board);
-		var shift1 = fRoot + (12 * (octave + 1));
-		var shift5 = fRoot + (12 * octave);
-		var overlapPositions = A3(
-			$elm$core$List$map2,
-			F2(
-				function (_v2, _v3) {
-					var s = _v2.a;
-					var lo5 = _v2.b;
-					var hi5 = _v2.c;
-					var lo1 = _v3.b;
-					var hi1 = _v3.c;
-					return _Utils_Tuple3(
-						s,
-						A2($elm$core$Basics$max, lo5 + shift5, lo1 + shift1),
-						A2($elm$core$Basics$min, hi5 + shift5, hi1 + shift1));
-				}),
-			A3($author$project$Main$deriveBox, board.b, board.a, 5),
-			A3($author$project$Main$deriveBox, board.b, board.a, 1));
-		var hasRealOverlap = A2(
-			$elm$core$List$any,
-			function (_v1) {
-				var lo = _v1.b;
-				var hi = _v1.c;
-				return _Utils_cmp(hi, lo) > -1;
-			},
-			overlapPositions);
-		var inRange = A2(
-			$elm$core$List$any,
-			function (_v0) {
-				var lo = _v0.b;
-				var hi = _v0.c;
-				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
-			},
-			overlapPositions);
-		return (hasRealOverlap && inRange) ? $elm$core$Maybe$Just(
-			A2(
-				$elm$svg$Svg$polygon,
-				_List_fromArray(
-					[
-						$elm$svg$Svg$Attributes$points(
-						$author$project$Main$pointsAttr(
-							$author$project$Main$polygonVerts(overlapPositions))),
-						$elm$svg$Svg$Attributes$fill(
-						A3(
-							$author$project$Main$stripeRef,
-							board.aj,
-							_Utils_Tuple2(5, 1),
-							_Utils_Tuple2(
-								A2(
-									$author$project$Main$isMuted,
-									lit,
-									_Utils_Tuple2(5, octave)),
-								A2(
-									$author$project$Main$isMuted,
-									lit,
-									_Utils_Tuple2(1, octave + 1)))))
-					]),
-				_List_Nil)) : $elm$core$Maybe$Nothing;
-	});
-var $author$project$Main$focusOverlap = F2(
-	function (_v0, _v1) {
-		var flo = _v0.a;
-		var fhi = _v0.b;
-		var lo = _v1.a;
-		var hi = _v1.b;
-		return A2(
-			$elm$core$Basics$max,
-			0,
-			(A2($elm$core$Basics$min, hi, fhi) - A2($elm$core$Basics$max, lo, flo)) + 1);
-	});
-var $author$project$Main$focusedShapes = F2(
-	function (focus, spans) {
-		if (focus.$ === 1) {
-			return $elm$core$Maybe$Nothing;
-		} else {
-			var win = focus.a;
-			var scored = A2(
-				$elm$core$List$map,
-				function (_v2) {
-					var key = _v2.a;
-					var span = _v2.b;
-					return _Utils_Tuple2(
-						key,
-						A2($author$project$Main$focusOverlap, win, span));
-				},
-				spans);
-			var best = A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$elm$core$List$maximum(
-					A2($elm$core$List$map, $elm$core$Tuple$second, scored)));
-			return $elm$core$Maybe$Just(
-				(best <= 0) ? _List_Nil : A2(
-					$elm$core$List$map,
-					$elm$core$Tuple$first,
-					A2(
-						$elm$core$List$filter,
-						function (_v1) {
-							var n = _v1.b;
-							return _Utils_eq(n, best);
-						},
-						scored)));
-		}
-	});
-var $author$project$Main$drawBoxRegionsBoxes = function (board) {
-	var octaves = _List_fromArray(
-		[-2, -1, 0, 1, 2]);
-	var lit = A2(
-		$author$project$Main$focusedShapes,
-		board.v,
-		A2(
-			$elm$core$List$concatMap,
-			function (b) {
-				return A2(
-					$elm$core$List$map,
-					function (o) {
-						return _Utils_Tuple2(
-							_Utils_Tuple2(b, o),
-							A3($author$project$Main$boxSpan, board, b, o));
-					},
-					octaves);
-			},
-			_List_fromArray(
-				[1, 2, 3, 4, 5])));
-	var overlaps = A2(
-		$elm$core$List$concatMap,
-		function (pair) {
-			return A2(
-				$elm$core$List$filterMap,
-				A3($author$project$Main$drawOverlapStripe, board, lit, pair),
-				octaves);
-		},
-		_List_fromArray(
-			[
-				_Utils_Tuple2(1, 2),
-				_Utils_Tuple2(2, 3),
-				_Utils_Tuple2(3, 4),
-				_Utils_Tuple2(4, 5)
-			]));
-	var solids = A2(
-		$elm$core$List$concatMap,
-		function (b) {
-			return A2(
-				$elm$core$List$filterMap,
-				A3($author$project$Main$drawSolidBox, board, lit, b),
-				octaves);
-		},
-		_List_fromArray(
-			[1, 2, 3, 4, 5]));
-	var wrapOverlaps = A2(
-		$elm$core$List$filterMap,
-		A2($author$project$Main$drawWrapOverlap, board, lit),
-		octaves);
-	return $author$project$Main$isMono(board) ? solids : _Utils_ap(
-		solids,
-		_Utils_ap(overlaps, wrapOverlaps));
-};
-var $author$project$Main$diagonalOctaves = function (shape) {
-	var pair = ((shape.am - 1) / 2) | 0;
-	return A2(
-		$elm$core$List$range,
-		-2,
-		2 + ((((2 * A2($elm$core$Basics$max, 0, pair - 2)) + 11) / 12) | 0));
-};
-var $author$project$Main$diagonalPairOffset = function (k) {
-	return (k >= 2) ? ((-2) * (k - 2)) : ((k === 1) ? 2 : 5);
-};
-var $author$project$Main$rotateFrom = F2(
-	function (i, notes) {
-		return _Utils_ap(
-			A2($elm$core$List$drop, i, notes),
-			A2(
-				$elm$core$List$map,
-				$elm$core$Basics$add(12),
-				A2($elm$core$List$take, i, notes)));
-	});
-var $author$project$Main$compactStart = F2(
-	function (count, notes) {
-		return A2(
-			$elm$core$Maybe$withDefault,
-			0,
-			A2(
-				$elm$core$Maybe$map,
-				$elm$core$Tuple$second,
-				$elm$core$List$minimum(
-					A2(
-						$elm$core$List$map,
-						function (i) {
-							var run = A2(
-								$elm$core$List$take,
-								count,
-								A2($author$project$Main$rotateFrom, i, notes));
-							return _Utils_Tuple2(
-								function (hi) {
-									return hi - A2(
-										$elm$core$Maybe$withDefault,
-										0,
-										$elm$core$List$minimum(run));
-								}(
-									A2(
-										$elm$core$Maybe$withDefault,
-										0,
-										$elm$core$List$maximum(run))),
-								i);
-						},
-						A2(
-							$elm$core$List$range,
-							0,
-							$elm$core$List$length(notes) - 1)))));
-	});
-var $author$project$Main$splitDiagonalPatterns = function (scale) {
-	var sorted = $elm$core$List$sort(
-		$author$project$Main$anchorScaleSet(scale));
-	var half = (($elm$core$List$length(sorted) + 1) / 2) | 0;
-	var rotated = ($elm$core$List$length(sorted) === 5) ? A2(
-		$author$project$Main$rotateFrom,
-		A2($author$project$Main$compactStart, half, sorted),
-		sorted) : sorted;
-	var high = A2($elm$core$List$drop, half, rotated);
-	var low = A2($elm$core$List$take, half, rotated);
-	var down = function (n) {
-		return $elm$core$List$map(
-			function (i) {
-				return i - n;
-			});
-	};
-	return _Utils_Tuple2(
-		_Utils_Tuple2(
-			low,
-			A2(down, 5, high)),
-		_Utils_Tuple2(
-			A2(down, 12, high),
-			A2(down, 5, low)));
-};
-var $author$project$Main$diagonalPatterns = function (scale) {
-	var _v0 = $author$project$Main$boxedOf(scale);
-	if (_v0.$ === 10) {
-		return _Utils_Tuple2(
-			_Utils_Tuple2(
-				_List_fromArray(
-					[0, 2, 3, 4]),
-				_List_fromArray(
-					[2, 4])),
-			_Utils_Tuple2(
-				_List_fromArray(
-					[-5, -3]),
-				_List_fromArray(
-					[-5, -3, -2, -1])));
-	} else {
-		var base = _v0;
-		return $author$project$Main$splitDiagonalPatterns(base);
-	}
-};
-var $author$project$Main$diagonalShapesFor = F2(
-	function (n, scale) {
-		var shapeFor = F3(
-			function (color, _v1, k) {
-				var lowerRels = _v1.a;
-				var upperRels = _v1.b;
-				var offset = $author$project$Main$diagonalPairOffset(k);
-				var lower = (2 * k) + 2;
-				return {
-					bd: color,
-					aD: lower,
-					a0: (_Utils_cmp(lower, n) < 1) ? A2(
-						$elm$core$List$map,
-						$elm$core$Basics$add(offset),
-						lowerRels) : _List_Nil,
-					am: (2 * k) + 1,
-					ba: A2(
-						$elm$core$List$map,
-						$elm$core$Basics$add(offset),
-						upperRels)
-				};
-			});
-		var pairs = $elm$core$List$reverse(
-			A2($elm$core$List$range, 0, (((n + 1) / 2) | 0) - 1));
-		var _v0 = $author$project$Main$diagonalPatterns(scale);
-		var pattern1 = _v0.a;
-		var pattern2 = _v0.b;
-		return _Utils_ap(
-			A2(
-				$elm$core$List$map,
-				A2(shapeFor, 1, pattern1),
-				pairs),
-			A2(
-				$elm$core$List$map,
-				A2(shapeFor, 2, pattern2),
-				pairs));
-	});
-var $author$project$Main$stringDelta = F2(
-	function (tuning, s) {
-		var d = A2(
-			$elm$core$Basics$modBy,
-			12,
-			$author$project$Main$referenceOpen(s) - A2($author$project$Main$openString, tuning, s));
-		return (d > 6) ? (d - 12) : d;
-	});
-var $author$project$Main$boxShift = F2(
-	function (tuning, s) {
-		return A2($author$project$Main$stringDelta, tuning, s) - A2(
-			$author$project$Main$stringDelta,
-			tuning,
-			$author$project$Main$anchorString(tuning));
-	});
-var $author$project$Main$relsSpan = F2(
-	function (shift, rels) {
-		return A3(
-			$elm$core$Maybe$map2,
-			F2(
-				function (lo, hi) {
-					return _Utils_Tuple2(shift + lo, shift + hi);
-				}),
-			$elm$core$List$minimum(rels),
-			$elm$core$List$maximum(rels));
-	});
-var $author$project$Main$diagonalSpan = F5(
-	function (tuning, scale, root, shape, octave) {
-		var shift = A3($author$project$Main$diagonalAnchor, tuning, scale, root) + (12 * octave);
-		var ends = F2(
-			function (rels, string) {
-				return A2(
-					$author$project$Main$relsSpan,
-					shift + A2($author$project$Main$boxShift, tuning, string),
-					rels);
-			});
-		var spans = A2(
-			$elm$core$List$filterMap,
-			$elm$core$Basics$identity,
-			_List_fromArray(
-				[
-					A2(ends, shape.a0, shape.aD),
-					A2(ends, shape.ba, shape.am)
-				]));
-		return _Utils_Tuple2(
-			A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$elm$core$List$minimum(
-					A2($elm$core$List$map, $elm$core$Tuple$first, spans))),
-			A2(
-				$elm$core$Maybe$withDefault,
-				0,
-				$elm$core$List$maximum(
-					A2($elm$core$List$map, $elm$core$Tuple$second, spans))));
-	});
-var $author$project$Main$drawDiagonalShape = F6(
-	function (tuning, scale, root, paint, shape, octave) {
-		var yMid = ($author$project$Main$stringY(shape.aD) + $author$project$Main$stringY(shape.am)) / 2;
-		var shift = A3($author$project$Main$diagonalAnchor, tuning, scale, root) + (12 * octave);
-		var upperSpan = A2(
-			$author$project$Main$relsSpan,
-			shift + A2($author$project$Main$boxShift, tuning, shape.am),
-			shape.ba);
-		var pad = $author$project$Main$stringSpacing * 0.55;
-		var yUpTop = $author$project$Main$stringY(shape.am) - pad;
-		var lowerSpan = A2(
-			$author$project$Main$relsSpan,
-			shift + A2($author$project$Main$boxShift, tuning, shape.aD),
-			shape.a0);
-		var verts = function () {
-			var _v1 = _Utils_Tuple2(lowerSpan, upperSpan);
-			_v1$2:
-			while (true) {
-				if (!_v1.a.$) {
-					if (!_v1.b.$) {
-						var _v2 = _v1.a.a;
-						var loL = _v2.a;
-						var hiL = _v2.b;
-						var _v3 = _v1.b.a;
-						var loU = _v3.a;
-						var hiU = _v3.b;
-						var yLoBot = $author$project$Main$stringY(shape.aD) + pad;
-						return _List_fromArray(
-							[
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(loL),
-								yLoBot),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(hiL),
-								yLoBot),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(hiL),
-								yMid),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(hiU),
-								yMid),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(hiU),
-								yUpTop),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(loU),
-								yUpTop),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(loU),
-								yMid),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(loL),
-								yMid)
-							]);
-					} else {
-						break _v1$2;
-					}
-				} else {
-					if (!_v1.b.$) {
-						var _v4 = _v1.a;
-						var _v5 = _v1.b.a;
-						var loU = _v5.a;
-						var hiU = _v5.b;
-						var yUpBot = $author$project$Main$stringY(shape.am) + pad;
-						return _List_fromArray(
-							[
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(loU),
-								yUpTop),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(hiU),
-								yUpTop),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(hiU),
-								yUpBot),
-								_Utils_Tuple2(
-								$author$project$Main$fretCenterX(loU),
-								yUpBot)
-							]);
-					} else {
-						break _v1$2;
-					}
-				}
-			}
-			return _List_Nil;
-		}();
-		var inRange = A2(
-			$elm$core$List$any,
-			function (_v0) {
-				var lo = _v0.a;
-				var hi = _v0.b;
-				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
-			},
-			A2(
-				$elm$core$List$filterMap,
-				$elm$core$Basics$identity,
-				_List_fromArray(
-					[lowerSpan, upperSpan])));
-		return (inRange && (!$elm$core$List$isEmpty(verts))) ? $elm$core$Maybe$Just(
-			paint(verts)) : $elm$core$Maybe$Nothing;
-	});
-var $author$project$Main$drawDiagonalRegions = function (board) {
-	var shapes = A2(
-		$author$project$Main$diagonalShapesFor,
-		$author$project$Main$stringCount(board.b),
-		board.a);
-	var instances = A2(
-		$elm$core$List$concatMap,
-		function (_v2) {
-			var i = _v2.a;
-			var shape = _v2.b;
-			return A2(
-				$elm$core$List$map,
-				function (o) {
-					return _Utils_Tuple3(
-						_Utils_Tuple2(i, o),
-						shape,
-						o);
-				},
-				$author$project$Main$diagonalOctaves(shape));
-		},
-		A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, shapes));
-	var lit = A2(
-		$author$project$Main$focusedShapes,
-		board.v,
-		A2(
-			$elm$core$List$map,
-			function (_v1) {
-				var key = _v1.a;
-				var shape = _v1.b;
-				var o = _v1.c;
-				return _Utils_Tuple2(
-					key,
-					A5($author$project$Main$diagonalSpan, board.b, board.a, board.g, shape, o));
-			},
-			instances));
-	return A2(
-		$elm$core$List$filterMap,
-		function (_v0) {
-			var key = _v0.a;
-			var shape = _v0.b;
-			var o = _v0.c;
-			return A6(
-				$author$project$Main$drawDiagonalShape,
-				board.b,
-				board.a,
-				board.g,
-				A5(
-					$author$project$Main$regionShape,
-					board,
-					'diag-' + ($elm$core$String$fromInt(key.a) + ('_' + $elm$core$String$fromInt(o))),
-					'0.45',
-					A2($author$project$Main$isMuted, lit, key),
-					shape.bd),
-				shape,
-				o);
-		},
-		instances);
-};
 var $author$project$Main$barreOf = function (voicing) {
 	return $author$project$Main$barreIn(voicing.q);
 };
 var $elm$svg$Svg$line = $elm$svg$Svg$trustedNode('line');
 var $author$project$Main$noteX = function (f) {
 	return (!f) ? ($author$project$Main$leftMargin + ($author$project$Main$nutWidth * 0.5)) : (($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * (f - 0.5)));
+};
+var $author$project$Main$topMargin = 30;
+var $author$project$Main$stringY = function (s) {
+	return $author$project$Main$topMargin + ($author$project$Main$stringSpacing * (s - 1));
 };
 var $elm$svg$Svg$Attributes$x1 = _VirtualDom_attribute('x1');
 var $elm$svg$Svg$Attributes$x2 = _VirtualDom_attribute('x2');
@@ -17509,14 +17173,79 @@ var $author$project$Main$ringColor = F3(
 	function (board, muted, inv) {
 		return (!board.s) ? A2($author$project$Main$inversionColor, muted, inv) : (muted ? 'var(--inv-off)' : 'var(--text-strong)');
 	});
+var $author$project$Main$bounds = function (pts) {
+	var ys = A2($elm$core$List$map, $elm$core$Tuple$second, pts);
+	var xs = A2($elm$core$List$map, $elm$core$Tuple$first, pts);
+	var lo = A2(
+		$elm$core$Basics$composeR,
+		$elm$core$List$minimum,
+		$elm$core$Maybe$withDefault(0));
+	var hi = A2(
+		$elm$core$Basics$composeR,
+		$elm$core$List$maximum,
+		$elm$core$Maybe$withDefault(0));
+	return _Utils_Tuple2(
+		_Utils_Tuple2(
+			lo(xs),
+			hi(xs)),
+		_Utils_Tuple2(
+			lo(ys),
+			hi(ys)));
+};
+var $author$project$Main$fretLineX = function (f) {
+	return ($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * f);
+};
+var $author$project$Main$hatchOrigin = _Utils_Tuple2(
+	$author$project$Main$fretLineX(0),
+	$author$project$Main$stringY(1));
+var $author$project$Main$hatchClipped = F4(
+	function (id, shape, box, b) {
+		return A2(
+			$elm$svg$Svg$g,
+			_List_Nil,
+			_List_fromArray(
+				[
+					A2(
+					$elm$svg$Svg$clipPath,
+					_List_fromArray(
+						[
+							$elm$svg$Svg$Attributes$id(id)
+						]),
+					shape),
+					A2(
+					$elm$svg$Svg$g,
+					_List_fromArray(
+						[
+							$elm$svg$Svg$Attributes$clipPath('url(#' + (id + ')'))
+						]),
+					_List_fromArray(
+						[
+							A3($author$project$Main$hatchTexture, b, $author$project$Main$hatchOrigin, box)
+						]))
+				]));
+	});
 var $author$project$Main$triadFillPct = '18%';
 var $author$project$Main$inversionFill = F2(
 	function (muted, inv) {
 		return 'color-mix(in srgb, ' + (A2($author$project$Main$inversionColor, muted, inv) + (' ' + ($author$project$Main$triadFillPct + ', var(--bg))')));
 	});
+var $author$project$Main$pointsAttr = function (verts) {
+	return A2(
+		$elm$core$String$join,
+		' ',
+		A2(
+			$elm$core$List$map,
+			function (_v0) {
+				var x = _v0.a;
+				var y = _v0.b;
+				return $elm$core$String$fromFloat(x) + (',' + $elm$core$String$fromFloat(y));
+			},
+			verts));
+};
+var $elm$svg$Svg$polygon = $elm$svg$Svg$trustedNode('polygon');
 var $elm$core$Basics$sqrt = _Basics_sqrt;
 var $author$project$Main$triadLassoRadius = function (triad) {
-	return triad.a5;
+	return triad.ba;
 };
 var $elm$core$String$append = _String_append;
 var $author$project$Main$triadPath = function (triad) {
@@ -17659,14 +17388,14 @@ var $author$project$Main$triadFill = F4(
 						[
 							A4(
 							$author$project$Main$hatchClipped,
-							board.aj + ('clip-triad-' + $elm$core$String$fromInt(index)),
+							board.an + ('clip-triad-' + $elm$core$String$fromInt(index)),
 							_Utils_ap(
 								A2($elm$core$List$map, disc, pts),
 								bands),
 							_Utils_Tuple2(
 								_Utils_Tuple2(xa - r, xb + r),
 								_Utils_Tuple2(ya - r, yb + r)),
-							triad.ar + 1)
+							triad.aw + 1)
 						])));
 		} else {
 			if (board.s === 2) {
@@ -17686,13 +17415,12 @@ var $author$project$Main$triadFill = F4(
 					_List_fromArray(
 						[
 							$elm$svg$Svg$Attributes$stroke(
-							A2($author$project$Main$inversionFill, muted, triad.ar))
+							A2($author$project$Main$inversionFill, muted, triad.aw))
 						]));
 			}
 		}
 	});
 var $elm$svg$Svg$Attributes$fillRule = _VirtualDom_attribute('fill-rule');
-var $elm$core$List$map3 = _List_map3;
 var $author$project$Main$pillOutline = F2(
 	function (pts, r) {
 		var unit = function (_v13) {
@@ -17946,12 +17674,12 @@ var $author$project$Main$drawLassos = F3(
 							function (i, triad) {
 								return A4(
 									$author$project$Main$triadRing,
-									board.aj,
+									board.an,
 									A3(
 										$author$project$Main$ringColor,
 										board,
 										muted(triad),
-										triad.ar),
+										triad.aw),
 									i,
 									triad);
 							}),
@@ -17965,11 +17693,920 @@ var $author$project$Main$drawLassos = F3(
 								$author$project$Main$ringColor,
 								board,
 								muted(triad),
-								triad.ar),
+								triad.aw),
 							triad);
 					},
 					voicings) : _List_Nil));
 	});
+var $author$project$Main$anchorScaleSet = function (scale) {
+	return A2(
+		$elm$core$List$map,
+		function (i) {
+			return A2(
+				$elm$core$Basics$modBy,
+				12,
+				i + $author$project$Main$anchorOffset(scale));
+		},
+		$author$project$Main$scaleIntervals(scale));
+};
+var $author$project$Main$deriveBox = F3(
+	function (tuning, scale, b) {
+		var strings = A2(
+			$elm$core$List$range,
+			1,
+			$author$project$Main$stringCount(tuning));
+		var scaleSet = $author$project$Main$anchorScaleSet(scale);
+		var degreeAt = F2(
+			function (s, off) {
+				return A2(
+					$elm$core$Basics$modBy,
+					12,
+					(A2($author$project$Main$openString, tuning, s) - $author$project$Main$anchorOpen(tuning)) + off);
+			});
+		var inScale = F2(
+			function (s, off) {
+				return A2(
+					$elm$core$List$member,
+					A2(degreeAt, s, off),
+					scaleSet);
+			});
+		var anchor = $author$project$Main$pentAnchor(b);
+		var _v0 = $author$project$Main$boxWindow;
+		var loOff = _v0.a;
+		var hiOff = _v0.b;
+		var lo = anchor + loOff;
+		var degreesIn = function (upper) {
+			return A3(
+				$elm$core$List$foldl,
+				F2(
+					function (d, acc) {
+						return A2($elm$core$List$member, d, acc) ? acc : A2($elm$core$List$cons, d, acc);
+					}),
+				_List_Nil,
+				A2(
+					$elm$core$List$concatMap,
+					function (s) {
+						return A2(
+							$elm$core$List$filterMap,
+							function (off) {
+								return A2(inScale, s, off) ? $elm$core$Maybe$Just(
+									A2(degreeAt, s, off)) : $elm$core$Maybe$Nothing;
+							},
+							A2(
+								$elm$core$List$range,
+								lo + A2($author$project$Main$stringShift, tuning, s),
+								upper + A2($author$project$Main$stringShift, tuning, s)));
+					},
+					strings));
+		};
+		var grow = function (upper) {
+			grow:
+			while (true) {
+				if ((_Utils_cmp(
+					$elm$core$List$length(
+						degreesIn(upper)),
+					$elm$core$List$length(scaleSet)) > -1) || ((upper - lo) >= 24)) {
+					return upper;
+				} else {
+					var $temp$upper = upper + 1;
+					upper = $temp$upper;
+					continue grow;
+				}
+			}
+		};
+		var hi = grow(anchor + hiOff);
+		var forString = function (s) {
+			var offs = A2(
+				$elm$core$List$filter,
+				inScale(s),
+				A2(
+					$elm$core$List$range,
+					lo + A2($author$project$Main$stringShift, tuning, s),
+					hi + A2($author$project$Main$stringShift, tuning, s)));
+			return A3(
+				$elm$core$Maybe$map2,
+				F2(
+					function (loF, hiF) {
+						return _Utils_Tuple3(s, loF, hiF);
+					}),
+				$elm$core$List$minimum(offs),
+				$elm$core$List$maximum(offs));
+		};
+		return A2($elm$core$List$filterMap, forString, strings);
+	});
+var $author$project$Main$diagonalAnchor = F3(
+	function (tuning, scale, root) {
+		var lowE = $author$project$Main$anchorOpen(tuning);
+		var _v0 = $author$project$Main$boxedOf(scale);
+		if (_v0.$ === 10) {
+			return A2($elm$core$Basics$modBy, 12, (root + 3) - lowE);
+		} else {
+			var base = _v0;
+			return A2(
+				$elm$core$Basics$modBy,
+				12,
+				(root - $author$project$Main$anchorOffset(base)) - lowE);
+		}
+	});
+var $author$project$Main$rootFret = function (board) {
+	var lowE = $author$project$Main$anchorOpen(board.b);
+	var _v0 = board.a;
+	return $author$project$Main$isDiagonal(board.a) ? A3($author$project$Main$diagonalAnchor, board.b, board.a, board.d) : A2(
+		$elm$core$Basics$modBy,
+		12,
+		(board.d - $author$project$Main$anchorOffset(board.a)) - lowE);
+};
+var $author$project$Main$boxSpan = F3(
+	function (board, b, octave) {
+		var shift = $author$project$Main$rootFret(board) + (12 * octave);
+		var cells = A3($author$project$Main$deriveBox, board.b, board.a, b);
+		return _Utils_Tuple2(
+			shift + A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$minimum(
+					A2(
+						$elm$core$List$map,
+						function (_v0) {
+							var lo = _v0.b;
+							return lo;
+						},
+						cells))),
+			shift + A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$maximum(
+					A2(
+						$elm$core$List$map,
+						function (_v1) {
+							var hi = _v1.c;
+							return hi;
+						},
+						cells))));
+	});
+var $author$project$Main$isMuted = F2(
+	function (lit, key) {
+		if (lit.$ === 1) {
+			return false;
+		} else {
+			var keys = lit.a;
+			return !A2($elm$core$List$member, key, keys);
+		}
+	});
+var $author$project$Main$fretCenterX = function (f) {
+	return (f <= 0) ? (($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * (f - 0.5))) : (($author$project$Main$leftMargin + $author$project$Main$nutWidth) + ($author$project$Main$fretWidth * (f - 0.5)));
+};
+var $author$project$Main$polygonVerts = function (positions) {
+	var yMid = F2(
+		function (sa, sb) {
+			return ($author$project$Main$stringY(sa) + $author$project$Main$stringY(sb)) / 2;
+		});
+	var up = function (_v9) {
+		var _v10 = _v9.a;
+		var sa = _v10.a;
+		var loA = _v10.b;
+		var _v11 = _v9.b;
+		var sb = _v11.a;
+		var loB = _v11.b;
+		return _List_fromArray(
+			[
+				_Utils_Tuple2(
+				$author$project$Main$fretCenterX(loB),
+				A2(yMid, sa, sb)),
+				_Utils_Tuple2(
+				$author$project$Main$fretCenterX(loA),
+				A2(yMid, sa, sb))
+			]);
+	};
+	var rows = A2(
+		$elm$core$List$sortBy,
+		function (_v8) {
+			var str = _v8.a;
+			return str;
+		},
+		positions);
+	var pairs = A3(
+		$elm$core$List$map2,
+		$elm$core$Tuple$pair,
+		rows,
+		A2($elm$core$List$drop, 1, rows));
+	var pad = $author$project$Main$stringSpacing * 0.55;
+	var down = function (_v5) {
+		var _v6 = _v5.a;
+		var sa = _v6.a;
+		var hiA = _v6.c;
+		var _v7 = _v5.b;
+		var sb = _v7.a;
+		var hiB = _v7.c;
+		return _List_fromArray(
+			[
+				_Utils_Tuple2(
+				$author$project$Main$fretCenterX(hiA),
+				A2(yMid, sa, sb)),
+				_Utils_Tuple2(
+				$author$project$Main$fretCenterX(hiB),
+				A2(yMid, sa, sb))
+			]);
+	};
+	var _v0 = _Utils_Tuple2(
+		rows,
+		$elm$core$List$reverse(rows));
+	if (_v0.a.b && _v0.b.b) {
+		var _v1 = _v0.a;
+		var _v2 = _v1.a;
+		var top = _v2.a;
+		var loTop = _v2.b;
+		var hiTop = _v2.c;
+		var _v3 = _v0.b;
+		var _v4 = _v3.a;
+		var bottom = _v4.a;
+		var loBottom = _v4.b;
+		var hiBottom = _v4.c;
+		return _Utils_ap(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					$author$project$Main$fretCenterX(loTop),
+					$author$project$Main$stringY(top) - pad),
+					_Utils_Tuple2(
+					$author$project$Main$fretCenterX(hiTop),
+					$author$project$Main$stringY(top) - pad)
+				]),
+			_Utils_ap(
+				A2($elm$core$List$concatMap, down, pairs),
+				_Utils_ap(
+					_List_fromArray(
+						[
+							_Utils_Tuple2(
+							$author$project$Main$fretCenterX(hiBottom),
+							$author$project$Main$stringY(bottom) + pad),
+							_Utils_Tuple2(
+							$author$project$Main$fretCenterX(loBottom),
+							$author$project$Main$stringY(bottom) + pad)
+						]),
+					A2(
+						$elm$core$List$concatMap,
+						up,
+						$elm$core$List$reverse(pairs)))));
+	} else {
+		return _List_Nil;
+	}
+};
+var $author$project$Main$stripeId = F2(
+	function (_v0, _v1) {
+		var b1 = _v0.a;
+		var b2 = _v0.b;
+		var m1 = _v1.a;
+		var m2 = _v1.b;
+		var mark = function (m) {
+			return m ? 'm' : '';
+		};
+		return 'ovlp-' + ($elm$core$String$fromInt(b1) + (mark(m1) + ('-' + ($elm$core$String$fromInt(b2) + mark(m2)))));
+	});
+var $author$project$Main$stripeRef = F3(
+	function (prefix, pair, muting) {
+		return 'url(#' + (prefix + (A2($author$project$Main$stripeId, pair, muting) + ')'));
+	});
+var $author$project$Main$drawOverlapStripe = F4(
+	function (board, lit, _v0, octave) {
+		var b1 = _v0.a;
+		var b2 = _v0.b;
+		var fRoot = $author$project$Main$rootFret(board);
+		var shift = fRoot + (12 * octave);
+		var overlapPositions = A3(
+			$elm$core$List$map2,
+			F2(
+				function (_v3, _v4) {
+					var s = _v3.a;
+					var lo1 = _v3.b;
+					var hi1 = _v3.c;
+					var lo2 = _v4.b;
+					var hi2 = _v4.c;
+					return _Utils_Tuple3(
+						s,
+						A2($elm$core$Basics$max, lo1, lo2) + shift,
+						A2($elm$core$Basics$min, hi1, hi2) + shift);
+				}),
+			A3($author$project$Main$deriveBox, board.b, board.a, b1),
+			A3($author$project$Main$deriveBox, board.b, board.a, b2));
+		var hasRealOverlap = A2(
+			$elm$core$List$any,
+			function (_v2) {
+				var lo = _v2.b;
+				var hi = _v2.c;
+				return _Utils_cmp(hi, lo) > -1;
+			},
+			overlapPositions);
+		var inRange = A2(
+			$elm$core$List$any,
+			function (_v1) {
+				var lo = _v1.b;
+				var hi = _v1.c;
+				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
+			},
+			overlapPositions);
+		return (hasRealOverlap && inRange) ? $elm$core$Maybe$Just(
+			A2(
+				$elm$svg$Svg$polygon,
+				_List_fromArray(
+					[
+						$elm$svg$Svg$Attributes$points(
+						$author$project$Main$pointsAttr(
+							$author$project$Main$polygonVerts(overlapPositions))),
+						$elm$svg$Svg$Attributes$fill(
+						A3(
+							$author$project$Main$stripeRef,
+							board.an,
+							_Utils_Tuple2(b1, b2),
+							_Utils_Tuple2(
+								A2(
+									$author$project$Main$isMuted,
+									lit,
+									_Utils_Tuple2(b1, octave)),
+								A2(
+									$author$project$Main$isMuted,
+									lit,
+									_Utils_Tuple2(b2, octave)))))
+					]),
+				_List_Nil)) : $elm$core$Maybe$Nothing;
+	});
+var $author$project$Main$boxFillOpacity = '0.55';
+var $author$project$Main$boxFill = F2(
+	function (muted, b) {
+		return muted ? 'var(--box-off)' : $author$project$Main$boxColor(b);
+	});
+var $elm$svg$Svg$Attributes$fillOpacity = _VirtualDom_attribute('fill-opacity');
+var $author$project$Main$regionShape = F6(
+	function (board, key, opacity, muted, b, verts) {
+		return (!$author$project$Main$isMono(board)) ? A2(
+			$elm$svg$Svg$polygon,
+			_List_fromArray(
+				[
+					$elm$svg$Svg$Attributes$points(
+					$author$project$Main$pointsAttr(verts)),
+					$elm$svg$Svg$Attributes$fill(
+					A2($author$project$Main$boxFill, muted, b)),
+					$elm$svg$Svg$Attributes$fillOpacity(opacity)
+				]),
+			_List_Nil) : (muted ? A2($elm$svg$Svg$g, _List_Nil, _List_Nil) : A4(
+			$author$project$Main$hatchClipped,
+			board.an + ('clip-' + key),
+			_List_fromArray(
+				[
+					A2(
+					$elm$svg$Svg$polygon,
+					_List_fromArray(
+						[
+							$elm$svg$Svg$Attributes$points(
+							$author$project$Main$pointsAttr(verts))
+						]),
+					_List_Nil)
+				]),
+			$author$project$Main$bounds(verts),
+			b));
+	});
+var $author$project$Main$drawSolidBox = F4(
+	function (board, lit, b, octave) {
+		var fRoot = $author$project$Main$rootFret(board);
+		var shift = fRoot + (12 * octave);
+		var positions = A2(
+			$elm$core$List$map,
+			function (_v1) {
+				var s = _v1.a;
+				var lo = _v1.b;
+				var hi = _v1.c;
+				return _Utils_Tuple3(s, lo + shift, hi + shift);
+			},
+			A3($author$project$Main$deriveBox, board.b, board.a, b));
+		var inRange = A2(
+			$elm$core$List$any,
+			function (_v0) {
+				var lo = _v0.b;
+				var hi = _v0.c;
+				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
+			},
+			positions);
+		return inRange ? $elm$core$Maybe$Just(
+			A6(
+				$author$project$Main$regionShape,
+				board,
+				'box-' + ($elm$core$String$fromInt(b) + ('_' + $elm$core$String$fromInt(octave))),
+				$author$project$Main$boxFillOpacity,
+				A2(
+					$author$project$Main$isMuted,
+					lit,
+					_Utils_Tuple2(b, octave)),
+				b,
+				$author$project$Main$polygonVerts(positions))) : $elm$core$Maybe$Nothing;
+	});
+var $author$project$Main$drawWrapOverlap = F3(
+	function (board, lit, octave) {
+		var fRoot = $author$project$Main$rootFret(board);
+		var shift1 = fRoot + (12 * (octave + 1));
+		var shift5 = fRoot + (12 * octave);
+		var overlapPositions = A3(
+			$elm$core$List$map2,
+			F2(
+				function (_v2, _v3) {
+					var s = _v2.a;
+					var lo5 = _v2.b;
+					var hi5 = _v2.c;
+					var lo1 = _v3.b;
+					var hi1 = _v3.c;
+					return _Utils_Tuple3(
+						s,
+						A2($elm$core$Basics$max, lo5 + shift5, lo1 + shift1),
+						A2($elm$core$Basics$min, hi5 + shift5, hi1 + shift1));
+				}),
+			A3($author$project$Main$deriveBox, board.b, board.a, 5),
+			A3($author$project$Main$deriveBox, board.b, board.a, 1));
+		var hasRealOverlap = A2(
+			$elm$core$List$any,
+			function (_v1) {
+				var lo = _v1.b;
+				var hi = _v1.c;
+				return _Utils_cmp(hi, lo) > -1;
+			},
+			overlapPositions);
+		var inRange = A2(
+			$elm$core$List$any,
+			function (_v0) {
+				var lo = _v0.b;
+				var hi = _v0.c;
+				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
+			},
+			overlapPositions);
+		return (hasRealOverlap && inRange) ? $elm$core$Maybe$Just(
+			A2(
+				$elm$svg$Svg$polygon,
+				_List_fromArray(
+					[
+						$elm$svg$Svg$Attributes$points(
+						$author$project$Main$pointsAttr(
+							$author$project$Main$polygonVerts(overlapPositions))),
+						$elm$svg$Svg$Attributes$fill(
+						A3(
+							$author$project$Main$stripeRef,
+							board.an,
+							_Utils_Tuple2(5, 1),
+							_Utils_Tuple2(
+								A2(
+									$author$project$Main$isMuted,
+									lit,
+									_Utils_Tuple2(5, octave)),
+								A2(
+									$author$project$Main$isMuted,
+									lit,
+									_Utils_Tuple2(1, octave + 1)))))
+					]),
+				_List_Nil)) : $elm$core$Maybe$Nothing;
+	});
+var $author$project$Main$focusOverlap = F2(
+	function (_v0, _v1) {
+		var flo = _v0.a;
+		var fhi = _v0.b;
+		var lo = _v1.a;
+		var hi = _v1.b;
+		return A2(
+			$elm$core$Basics$max,
+			0,
+			(A2($elm$core$Basics$min, hi, fhi) - A2($elm$core$Basics$max, lo, flo)) + 1);
+	});
+var $author$project$Main$focusedShapes = F2(
+	function (focus, spans) {
+		if (focus.$ === 1) {
+			return $elm$core$Maybe$Nothing;
+		} else {
+			var win = focus.a;
+			var scored = A2(
+				$elm$core$List$map,
+				function (_v2) {
+					var key = _v2.a;
+					var span = _v2.b;
+					return _Utils_Tuple2(
+						key,
+						A2($author$project$Main$focusOverlap, win, span));
+				},
+				spans);
+			var best = A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$maximum(
+					A2($elm$core$List$map, $elm$core$Tuple$second, scored)));
+			return $elm$core$Maybe$Just(
+				(best <= 0) ? _List_Nil : A2(
+					$elm$core$List$map,
+					$elm$core$Tuple$first,
+					A2(
+						$elm$core$List$filter,
+						function (_v1) {
+							var n = _v1.b;
+							return _Utils_eq(n, best);
+						},
+						scored)));
+		}
+	});
+var $author$project$Main$drawBoxRegionsBoxes = function (board) {
+	var octaves = _List_fromArray(
+		[-2, -1, 0, 1, 2]);
+	var lit = A2(
+		$author$project$Main$focusedShapes,
+		board.v,
+		A2(
+			$elm$core$List$concatMap,
+			function (b) {
+				return A2(
+					$elm$core$List$map,
+					function (o) {
+						return _Utils_Tuple2(
+							_Utils_Tuple2(b, o),
+							A3($author$project$Main$boxSpan, board, b, o));
+					},
+					octaves);
+			},
+			_List_fromArray(
+				[1, 2, 3, 4, 5])));
+	var overlaps = A2(
+		$elm$core$List$concatMap,
+		function (pair) {
+			return A2(
+				$elm$core$List$filterMap,
+				A3($author$project$Main$drawOverlapStripe, board, lit, pair),
+				octaves);
+		},
+		_List_fromArray(
+			[
+				_Utils_Tuple2(1, 2),
+				_Utils_Tuple2(2, 3),
+				_Utils_Tuple2(3, 4),
+				_Utils_Tuple2(4, 5)
+			]));
+	var solids = A2(
+		$elm$core$List$concatMap,
+		function (b) {
+			return A2(
+				$elm$core$List$filterMap,
+				A3($author$project$Main$drawSolidBox, board, lit, b),
+				octaves);
+		},
+		_List_fromArray(
+			[1, 2, 3, 4, 5]));
+	var wrapOverlaps = A2(
+		$elm$core$List$filterMap,
+		A2($author$project$Main$drawWrapOverlap, board, lit),
+		octaves);
+	return $author$project$Main$isMono(board) ? solids : _Utils_ap(
+		solids,
+		_Utils_ap(overlaps, wrapOverlaps));
+};
+var $author$project$Main$diagonalOctaves = function (shape) {
+	var pair = ((shape.ar - 1) / 2) | 0;
+	return A2(
+		$elm$core$List$range,
+		-2,
+		2 + ((((2 * A2($elm$core$Basics$max, 0, pair - 2)) + 11) / 12) | 0));
+};
+var $author$project$Main$diagonalPairOffset = function (k) {
+	return (k >= 2) ? ((-2) * (k - 2)) : ((k === 1) ? 2 : 5);
+};
+var $author$project$Main$rotateFrom = F2(
+	function (i, notes) {
+		return _Utils_ap(
+			A2($elm$core$List$drop, i, notes),
+			A2(
+				$elm$core$List$map,
+				$elm$core$Basics$add(12),
+				A2($elm$core$List$take, i, notes)));
+	});
+var $author$project$Main$compactStart = F2(
+	function (count, notes) {
+		return A2(
+			$elm$core$Maybe$withDefault,
+			0,
+			A2(
+				$elm$core$Maybe$map,
+				$elm$core$Tuple$second,
+				$elm$core$List$minimum(
+					A2(
+						$elm$core$List$map,
+						function (i) {
+							var run = A2(
+								$elm$core$List$take,
+								count,
+								A2($author$project$Main$rotateFrom, i, notes));
+							return _Utils_Tuple2(
+								function (hi) {
+									return hi - A2(
+										$elm$core$Maybe$withDefault,
+										0,
+										$elm$core$List$minimum(run));
+								}(
+									A2(
+										$elm$core$Maybe$withDefault,
+										0,
+										$elm$core$List$maximum(run))),
+								i);
+						},
+						A2(
+							$elm$core$List$range,
+							0,
+							$elm$core$List$length(notes) - 1)))));
+	});
+var $author$project$Main$splitDiagonalPatterns = function (scale) {
+	var sorted = $elm$core$List$sort(
+		$author$project$Main$anchorScaleSet(scale));
+	var half = (($elm$core$List$length(sorted) + 1) / 2) | 0;
+	var rotated = ($elm$core$List$length(sorted) === 5) ? A2(
+		$author$project$Main$rotateFrom,
+		A2($author$project$Main$compactStart, half, sorted),
+		sorted) : sorted;
+	var high = A2($elm$core$List$drop, half, rotated);
+	var low = A2($elm$core$List$take, half, rotated);
+	var down = function (n) {
+		return $elm$core$List$map(
+			function (i) {
+				return i - n;
+			});
+	};
+	return _Utils_Tuple2(
+		_Utils_Tuple2(
+			low,
+			A2(down, 5, high)),
+		_Utils_Tuple2(
+			A2(down, 12, high),
+			A2(down, 5, low)));
+};
+var $author$project$Main$diagonalPatterns = function (scale) {
+	var _v0 = $author$project$Main$boxedOf(scale);
+	if (_v0.$ === 10) {
+		return _Utils_Tuple2(
+			_Utils_Tuple2(
+				_List_fromArray(
+					[0, 2, 3, 4]),
+				_List_fromArray(
+					[2, 4])),
+			_Utils_Tuple2(
+				_List_fromArray(
+					[-5, -3]),
+				_List_fromArray(
+					[-5, -3, -2, -1])));
+	} else {
+		var base = _v0;
+		return $author$project$Main$splitDiagonalPatterns(base);
+	}
+};
+var $author$project$Main$diagonalShapesFor = F2(
+	function (n, scale) {
+		var shapeFor = F3(
+			function (color, _v1, k) {
+				var lowerRels = _v1.a;
+				var upperRels = _v1.b;
+				var offset = $author$project$Main$diagonalPairOffset(k);
+				var lower = (2 * k) + 2;
+				return {
+					bi: color,
+					aH: lower,
+					a4: (_Utils_cmp(lower, n) < 1) ? A2(
+						$elm$core$List$map,
+						$elm$core$Basics$add(offset),
+						lowerRels) : _List_Nil,
+					ar: (2 * k) + 1,
+					bf: A2(
+						$elm$core$List$map,
+						$elm$core$Basics$add(offset),
+						upperRels)
+				};
+			});
+		var pairs = $elm$core$List$reverse(
+			A2($elm$core$List$range, 0, (((n + 1) / 2) | 0) - 1));
+		var _v0 = $author$project$Main$diagonalPatterns(scale);
+		var pattern1 = _v0.a;
+		var pattern2 = _v0.b;
+		return _Utils_ap(
+			A2(
+				$elm$core$List$map,
+				A2(shapeFor, 1, pattern1),
+				pairs),
+			A2(
+				$elm$core$List$map,
+				A2(shapeFor, 2, pattern2),
+				pairs));
+	});
+var $author$project$Main$stringDelta = F2(
+	function (tuning, s) {
+		var d = A2(
+			$elm$core$Basics$modBy,
+			12,
+			$author$project$Main$referenceOpen(s) - A2($author$project$Main$openString, tuning, s));
+		return (d > 6) ? (d - 12) : d;
+	});
+var $author$project$Main$boxShift = F2(
+	function (tuning, s) {
+		return A2($author$project$Main$stringDelta, tuning, s) - A2(
+			$author$project$Main$stringDelta,
+			tuning,
+			$author$project$Main$anchorString(tuning));
+	});
+var $author$project$Main$relsSpan = F2(
+	function (shift, rels) {
+		return A3(
+			$elm$core$Maybe$map2,
+			F2(
+				function (lo, hi) {
+					return _Utils_Tuple2(shift + lo, shift + hi);
+				}),
+			$elm$core$List$minimum(rels),
+			$elm$core$List$maximum(rels));
+	});
+var $author$project$Main$diagonalSpan = F5(
+	function (tuning, scale, root, shape, octave) {
+		var shift = A3($author$project$Main$diagonalAnchor, tuning, scale, root) + (12 * octave);
+		var ends = F2(
+			function (rels, string) {
+				return A2(
+					$author$project$Main$relsSpan,
+					shift + A2($author$project$Main$boxShift, tuning, string),
+					rels);
+			});
+		var spans = A2(
+			$elm$core$List$filterMap,
+			$elm$core$Basics$identity,
+			_List_fromArray(
+				[
+					A2(ends, shape.a4, shape.aH),
+					A2(ends, shape.bf, shape.ar)
+				]));
+		return _Utils_Tuple2(
+			A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$minimum(
+					A2($elm$core$List$map, $elm$core$Tuple$first, spans))),
+			A2(
+				$elm$core$Maybe$withDefault,
+				0,
+				$elm$core$List$maximum(
+					A2($elm$core$List$map, $elm$core$Tuple$second, spans))));
+	});
+var $author$project$Main$drawDiagonalShape = F6(
+	function (tuning, scale, root, paint, shape, octave) {
+		var yMid = ($author$project$Main$stringY(shape.aH) + $author$project$Main$stringY(shape.ar)) / 2;
+		var shift = A3($author$project$Main$diagonalAnchor, tuning, scale, root) + (12 * octave);
+		var upperSpan = A2(
+			$author$project$Main$relsSpan,
+			shift + A2($author$project$Main$boxShift, tuning, shape.ar),
+			shape.bf);
+		var pad = $author$project$Main$stringSpacing * 0.55;
+		var yUpTop = $author$project$Main$stringY(shape.ar) - pad;
+		var lowerSpan = A2(
+			$author$project$Main$relsSpan,
+			shift + A2($author$project$Main$boxShift, tuning, shape.aH),
+			shape.a4);
+		var verts = function () {
+			var _v1 = _Utils_Tuple2(lowerSpan, upperSpan);
+			_v1$2:
+			while (true) {
+				if (!_v1.a.$) {
+					if (!_v1.b.$) {
+						var _v2 = _v1.a.a;
+						var loL = _v2.a;
+						var hiL = _v2.b;
+						var _v3 = _v1.b.a;
+						var loU = _v3.a;
+						var hiU = _v3.b;
+						var yLoBot = $author$project$Main$stringY(shape.aH) + pad;
+						return _List_fromArray(
+							[
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(loL),
+								yLoBot),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(hiL),
+								yLoBot),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(hiL),
+								yMid),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(hiU),
+								yMid),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(hiU),
+								yUpTop),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(loU),
+								yUpTop),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(loU),
+								yMid),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(loL),
+								yMid)
+							]);
+					} else {
+						break _v1$2;
+					}
+				} else {
+					if (!_v1.b.$) {
+						var _v4 = _v1.a;
+						var _v5 = _v1.b.a;
+						var loU = _v5.a;
+						var hiU = _v5.b;
+						var yUpBot = $author$project$Main$stringY(shape.ar) + pad;
+						return _List_fromArray(
+							[
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(loU),
+								yUpTop),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(hiU),
+								yUpTop),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(hiU),
+								yUpBot),
+								_Utils_Tuple2(
+								$author$project$Main$fretCenterX(loU),
+								yUpBot)
+							]);
+					} else {
+						break _v1$2;
+					}
+				}
+			}
+			return _List_Nil;
+		}();
+		var inRange = A2(
+			$elm$core$List$any,
+			function (_v0) {
+				var lo = _v0.a;
+				var hi = _v0.b;
+				return ((lo >= 0) && (_Utils_cmp(lo, $author$project$Main$numFrets) < 1)) || ((hi >= 0) && (_Utils_cmp(hi, $author$project$Main$numFrets) < 1));
+			},
+			A2(
+				$elm$core$List$filterMap,
+				$elm$core$Basics$identity,
+				_List_fromArray(
+					[lowerSpan, upperSpan])));
+		return (inRange && (!$elm$core$List$isEmpty(verts))) ? $elm$core$Maybe$Just(
+			paint(verts)) : $elm$core$Maybe$Nothing;
+	});
+var $author$project$Main$drawDiagonalRegions = function (board) {
+	var shapes = A2(
+		$author$project$Main$diagonalShapesFor,
+		$author$project$Main$stringCount(board.b),
+		board.a);
+	var instances = A2(
+		$elm$core$List$concatMap,
+		function (_v2) {
+			var i = _v2.a;
+			var shape = _v2.b;
+			return A2(
+				$elm$core$List$map,
+				function (o) {
+					return _Utils_Tuple3(
+						_Utils_Tuple2(i, o),
+						shape,
+						o);
+				},
+				$author$project$Main$diagonalOctaves(shape));
+		},
+		A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, shapes));
+	var lit = A2(
+		$author$project$Main$focusedShapes,
+		board.v,
+		A2(
+			$elm$core$List$map,
+			function (_v1) {
+				var key = _v1.a;
+				var shape = _v1.b;
+				var o = _v1.c;
+				return _Utils_Tuple2(
+					key,
+					A5($author$project$Main$diagonalSpan, board.b, board.a, board.d, shape, o));
+			},
+			instances));
+	return A2(
+		$elm$core$List$filterMap,
+		function (_v0) {
+			var key = _v0.a;
+			var shape = _v0.b;
+			var o = _v0.c;
+			return A6(
+				$author$project$Main$drawDiagonalShape,
+				board.b,
+				board.a,
+				board.d,
+				A5(
+					$author$project$Main$regionShape,
+					board,
+					'diag-' + ($elm$core$String$fromInt(key.a) + ('_' + $elm$core$String$fromInt(o))),
+					'0.45',
+					A2($author$project$Main$isMuted, lit, key),
+					shape.bi),
+				shape,
+				o);
+		},
+		instances);
+};
 var $author$project$Main$stringSetTops = F2(
 	function (n, set) {
 		if (!set.$) {
@@ -18062,14 +18699,14 @@ var $author$project$Main$triadsOnStringSet = F4(
 							$elm$core$Maybe$map,
 							function (high) {
 								return {
-									ar: inv,
+									aw: inv,
 									q: _List_fromArray(
 										[
 											_Utils_Tuple2(top, high),
 											_Utils_Tuple2(top + 1, mid),
 											_Utils_Tuple2(top + 2, low)
 										]),
-									a5: A2(
+									ba: A2(
 										$author$project$Main$triadSetRadius,
 										$author$project$Main$stringCount(tuning),
 										top)
@@ -18114,7 +18751,7 @@ var $author$project$Main$drawTriadLassos = function (board) {
 		$author$project$Main$drawLassos,
 		board,
 		false,
-		A4($author$project$Main$triadVoicingsFor, board.b, board.a, board.g, board.B));
+		A4($author$project$Main$triadVoicingsFor, board.b, board.a, board.d, board.z));
 };
 var $author$project$Main$powerVoicings = F3(
 	function (tuning, scale, root) {
@@ -18159,9 +18796,9 @@ var $author$project$Main$powerVoicings = F3(
 				$elm$core$List$map,
 				function (notes) {
 					return {
-						ar: A2($author$project$Main$powerColor, tuning, bass),
+						aw: A2($author$project$Main$powerColor, tuning, bass),
 						q: notes,
-						a5: A2(
+						ba: A2(
 							$author$project$Main$triadSetRadius,
 							n,
 							bass - $author$project$Main$gripHeight(grip))
@@ -18181,7 +18818,7 @@ var $author$project$Main$powerVoicings = F3(
 										$elm$core$Basics$modBy,
 										12,
 										A3($author$project$Main$noteAt, tuning, bass, f) - root),
-									grip.Z);
+									grip.ab);
 							},
 							A2($elm$core$List$range, 0, $author$project$Main$numFrets)))));
 		};
@@ -18190,16 +18827,29 @@ var $author$project$Main$powerVoicings = F3(
 			onString,
 			A2($author$project$Main$powerBassStrings, tuning, scale));
 	});
-var $author$project$Main$drawBoxRegions = function (board) {
+var $author$project$Main$drawScaleRegions = function (board) {
 	return $author$project$Main$isChromatic(board.a) ? _List_Nil : ($author$project$Main$isTriad(board.a) ? $author$project$Main$drawTriadLassos(board) : ($author$project$Main$isCagedChord(board.a) ? A3(
 		$author$project$Main$drawLassos,
 		board,
 		true,
-		A3($author$project$Main$cagedVoicings, board.b, board.a, board.g)) : ($author$project$Main$isPowerChord(board.a) ? A3(
+		A3($author$project$Main$cagedVoicings, board.b, board.a, board.d)) : ($author$project$Main$isPowerChord(board.a) ? A3(
 		$author$project$Main$drawLassos,
 		board,
 		false,
-		A3($author$project$Main$powerVoicings, board.b, board.a, board.g)) : ((board.s === 2) ? _List_Nil : ($author$project$Main$isDiagonal(board.a) ? $author$project$Main$drawDiagonalRegions(board) : ($author$project$Main$isPlain(board.a) ? _List_Nil : $author$project$Main$drawBoxRegionsBoxes(board)))))));
+		A3($author$project$Main$powerVoicings, board.b, board.a, board.d)) : ((board.s === 2) ? _List_Nil : ($author$project$Main$isDiagonal(board.a) ? $author$project$Main$drawDiagonalRegions(board) : ($author$project$Main$isPlain(board.a) ? _List_Nil : $author$project$Main$drawBoxRegionsBoxes(board)))))));
+};
+var $author$project$Main$drawBoxRegions = function (board) {
+	var _v0 = board.af;
+	if (!_v0.$) {
+		var dc = _v0.a;
+		return A3(
+			$author$project$Main$drawLassos,
+			board,
+			true,
+			A3($author$project$Main$cagedVoicings, board.b, dc.a8, dc.d));
+	} else {
+		return $author$project$Main$drawScaleRegions(board);
+	}
 };
 var $elm$svg$Svg$defs = $elm$svg$Svg$trustedNode('defs');
 var $author$project$Main$fifthsStep = F2(
@@ -18264,7 +18914,7 @@ var $author$project$Main$drawFifthsLadders = function (board) {
 	var gradId = function (_v0) {
 		var s = _v0.a;
 		var f = _v0.b;
-		return board.aj + ('ladder-' + ($elm$core$String$fromInt(s) + ('-' + $elm$core$String$fromInt(f))));
+		return board.an + ('ladder-' + ($elm$core$String$fromInt(s) + ('-' + $elm$core$String$fromInt(f))));
 	};
 	var gradient = function (r) {
 		var s = r.a;
@@ -18512,7 +19162,7 @@ var $author$project$Main$drawFretNumbers = function (strings) {
 };
 var $author$project$Main$FretClicked = F4(
 	function (a, b, c, d) {
-		return {$: 26, a: a, b: b, c: c, d: d};
+		return {$: 27, a: a, b: b, c: c, d: d};
 	});
 var $author$project$Main$drawHitAreas = function (board) {
 	var cell = F2(
@@ -18542,7 +19192,7 @@ var $author$project$Main$drawHitAreas = function (board) {
 						'click',
 						A2(
 							$elm$json$Json$Decode$map,
-							A3($author$project$Main$FretClicked, board.bz, s, f),
+							A3($author$project$Main$FretClicked, board.bE, s, f),
 							A2($elm$json$Json$Decode$field, 'shiftKey', $elm$json$Json$Decode$bool)))
 					]),
 				_List_Nil);
@@ -18795,7 +19445,7 @@ var $author$project$Main$degreeLabel = F3(
 	});
 var $author$project$Main$degreeName = F2(
 	function (board, n) {
-		var interval = A2($elm$core$Basics$modBy, 12, n - board.g);
+		var interval = A2($elm$core$Basics$modBy, 12, n - board.d);
 		var common = A2(
 			$elm$core$Maybe$withDefault,
 			'',
@@ -18826,6 +19476,7 @@ var $author$project$Main$degreeName = F2(
 							$author$project$Main$intervalLabels(board.a))))));
 	});
 var $author$project$Main$offChordOpacity = 0.4;
+var $author$project$Main$offDegreeChordOpacity = 0.6;
 var $elm$svg$Svg$Attributes$opacity = _VirtualDom_attribute('opacity');
 var $author$project$Main$noteFade = F3(
 	function (board, s, n) {
@@ -18839,10 +19490,10 @@ var $author$project$Main$noteFade = F3(
 			}
 		}();
 		var offChord = function () {
-			var _v0 = board.bc;
+			var _v0 = board.bh;
 			if (!_v0.$) {
 				var chord = _v0.a;
-				return !A2($elm$core$List$member, n, chord.df);
+				return !A2($elm$core$List$member, n, chord.cs);
 			} else {
 				return false;
 			}
@@ -18854,7 +19505,8 @@ var $author$project$Main$noteFade = F3(
 			]) : (offChord ? _List_fromArray(
 			[
 				$elm$svg$Svg$Attributes$opacity(
-				$elm$core$String$fromFloat($author$project$Main$offChordOpacity))
+				$elm$core$String$fromFloat(
+					_Utils_eq(board.af, $elm$core$Maybe$Nothing) ? $author$project$Main$offChordOpacity : $author$project$Main$offDegreeChordOpacity))
 			]) : _List_Nil);
 	});
 var $author$project$Main$noteHalo = F3(
@@ -18957,8 +19609,8 @@ var $author$project$Main$Root = 0;
 var $author$project$Main$Third = 1;
 var $author$project$Main$chordRole = F2(
 	function (chord, n) {
-		var interval = A2($elm$core$Basics$modBy, 12, n - chord.g);
-		return (!interval) ? 0 : (_Utils_eq(interval, chord.dd) ? 1 : (_Utils_eq(interval, chord.cL) ? 2 : 4));
+		var interval = A2($elm$core$Basics$modBy, 12, n - chord.d);
+		return (!interval) ? 0 : (_Utils_eq(interval, chord.ap) ? 1 : (_Utils_eq(interval, chord.am) ? 2 : 4));
 	});
 var $author$project$Main$Seventh = 3;
 var $author$project$Main$chromaticSeventh = function (scale) {
@@ -18967,52 +19619,10 @@ var $author$project$Main$chromaticSeventh = function (scale) {
 var $author$project$Main$chromaticThird = function (scale) {
 	return _Utils_eq(scale, $author$project$Main$ChromaticMajor) ? 4 : 3;
 };
-var $author$project$Main$fifthInterval = function (scale) {
-	fifthInterval:
-	while (true) {
-		switch (scale.$) {
-			case 39:
-				return 6;
-			case 40:
-				return 8;
-			case 50:
-				return 6;
-			case 59:
-				return 6;
-			case 60:
-				return 6;
-			case 61:
-				var base = scale.a;
-				var $temp$scale = base;
-				scale = $temp$scale;
-				continue fifthInterval;
-			case 62:
-				var base = scale.a;
-				var $temp$scale = base;
-				scale = $temp$scale;
-				continue fifthInterval;
-			case 63:
-				var base = scale.a;
-				var intervals = scale.b;
-				if (A2(
-					$elm$core$List$member,
-					$author$project$Main$fifthInterval(base),
-					intervals)) {
-					var $temp$scale = base;
-					scale = $temp$scale;
-					continue fifthInterval;
-				} else {
-					return 7;
-				}
-			default:
-				return 7;
-		}
-	}
-};
 var $author$project$Main$scaleRole = F2(
 	function (board, n) {
 		if ($author$project$Main$isChromatic(board.a)) {
-			var interval = A2($elm$core$Basics$modBy, 12, n - board.g);
+			var interval = A2($elm$core$Basics$modBy, 12, n - board.d);
 			return (!interval) ? 0 : (_Utils_eq(
 				interval,
 				$author$project$Main$chromaticThird(board.a)) ? 1 : ((interval === 7) ? 2 : (_Utils_eq(
@@ -19021,7 +19631,7 @@ var $author$project$Main$scaleRole = F2(
 		} else {
 			var thirdInterval = $author$project$Main$thirdOf(board.a);
 			var seventhInterval = $author$project$Main$seventhOf(board.a);
-			var interval = A2($elm$core$Basics$modBy, 12, n - board.g);
+			var interval = A2($elm$core$Basics$modBy, 12, n - board.d);
 			return (!interval) ? 0 : (_Utils_eq(interval, thirdInterval) ? 1 : (_Utils_eq(
 				interval,
 				$author$project$Main$fifthInterval(board.a)) ? 2 : (_Utils_eq(interval, seventhInterval) ? 3 : 4)));
@@ -19029,7 +19639,7 @@ var $author$project$Main$scaleRole = F2(
 	});
 var $author$project$Main$noteRole = F2(
 	function (board, n) {
-		var _v0 = board.bc;
+		var _v0 = board.bh;
 		if (!_v0.$) {
 			var chord = _v0.a;
 			return A2($author$project$Main$chordRole, chord, n);
@@ -19053,7 +19663,7 @@ var $author$project$Main$diagonalBoxOf = F5(
 						$elm$core$Basics$modBy(12),
 						rels));
 			};
-			return ((_Utils_eq(s, shape.aD) && memberMod(shape.a0)) || (_Utils_eq(s, shape.am) && memberMod(shape.ba))) ? $elm$core$Maybe$Just(shape.bd) : $elm$core$Maybe$Nothing;
+			return ((_Utils_eq(s, shape.aH) && memberMod(shape.a4)) || (_Utils_eq(s, shape.ar) && memberMod(shape.bf))) ? $elm$core$Maybe$Just(shape.bi) : $elm$core$Maybe$Nothing;
 		};
 		return $elm$core$List$head(
 			A2(
@@ -19064,14 +19674,6 @@ var $author$project$Main$diagonalBoxOf = F5(
 					$author$project$Main$stringCount(tuning),
 					scale)));
 	});
-var $author$project$Main$scaleNotes = function (board) {
-	return A2(
-		$elm$core$List$map,
-		function (i) {
-			return A2($elm$core$Basics$modBy, 12, board.g + i);
-		},
-		$author$project$Main$scaleIntervals(board.a));
-};
 var $author$project$Main$isInScale = F2(
 	function (board, n) {
 		return A2(
@@ -19081,36 +19683,10 @@ var $author$project$Main$isInScale = F2(
 	});
 var $author$project$Main$positionBox = F3(
 	function (board, s, f) {
-		return $author$project$Main$isDiagonal(board.a) ? A5($author$project$Main$diagonalBoxOf, board.b, board.a, board.g, s, f) : (A2(
+		return $author$project$Main$isDiagonal(board.a) ? A5($author$project$Main$diagonalBoxOf, board.b, board.a, board.d, s, f) : (A2(
 			$author$project$Main$isInScale,
 			board,
 			A3($author$project$Main$noteAt, board.b, s, f)) ? $elm$core$Maybe$Just(0) : $elm$core$Maybe$Nothing);
-	});
-var $author$project$Main$spelledName = F2(
-	function (board, n) {
-		if ($author$project$Main$isChromatic(board.a)) {
-			return $author$project$Main$noteName(n);
-		} else {
-			var pc = A2($elm$core$Basics$modBy, 12, n);
-			return A2(
-				$elm$core$Maybe$withDefault,
-				$author$project$Main$noteName(n),
-				A2(
-					$elm$core$Maybe$map,
-					$elm$core$Tuple$second,
-					$elm$core$List$head(
-						A2(
-							$elm$core$List$filter,
-							function (_v0) {
-								var p = _v0.a;
-								return _Utils_eq(p, pc);
-							},
-							A3(
-								$elm$core$List$map2,
-								$elm$core$Tuple$pair,
-								$author$project$Main$scaleNotes(board),
-								$author$project$Main$spelledNotes(board))))));
-		}
 	});
 var $author$project$Main$drawNoteAt = F3(
 	function (board, s, f) {
@@ -19144,7 +19720,7 @@ var $author$project$Main$drawNoteAt = F3(
 					[
 						$elm$svg$Svg$Attributes$fill(textColor)
 					]),
-				board.I ? A3(
+				board.J ? A3(
 					$author$project$Main$degreeLabel,
 					A2($author$project$Main$degreeName, board, n),
 					cx,
@@ -19400,7 +19976,7 @@ var $author$project$Main$stripePatternDefs = function (board) {
 			function (pair) {
 				return A2(
 					$elm$core$List$map,
-					A2($author$project$Main$overlapStripePattern, board.aj, pair),
+					A2($author$project$Main$overlapStripePattern, board.an, pair),
 					$author$project$Main$stripeMutings);
 			},
 			_List_fromArray(
@@ -19417,7 +19993,7 @@ var $author$project$Main$totalHeight = function (n) {
 };
 var $author$project$Main$viewFretboard = function (board) {
 	var strings = $author$project$Main$stringCount(board.b);
-	var neckAndRegions = $author$project$Main$isLassoed(board.a) ? _Utils_ap(
+	var neckAndRegions = $author$project$Main$isLassoedBoard(board) ? _Utils_ap(
 		$author$project$Main$drawFretMarkers(strings),
 		_Utils_ap(
 			$author$project$Main$drawFretLines(strings),
@@ -19461,10 +20037,10 @@ var $author$project$Main$viewNeck = F4(
 		var slot = A2($author$project$Main$committedIndexOf, model, i);
 		var board = A3($author$project$Main$boardAt, model, slot, neck);
 		var beingDragged = function () {
-			var _v0 = model.U;
+			var _v0 = model.X;
 			if (!_v0.$) {
 				var drag = _v0.a;
-				return _Utils_eq(drag.ax, i);
+				return _Utils_eq(drag.aB, i);
 			} else {
 				return false;
 			}
@@ -19531,7 +20107,7 @@ var $author$project$Main$viewNeck = F4(
 				]));
 	});
 var $author$project$Main$TuneAll = function (a) {
-	return {$: 5, a: a};
+	return {$: 6, a: a};
 };
 var $author$project$Main$stepperButton = F2(
 	function (msg, glyph) {
@@ -19613,7 +20189,7 @@ var $author$project$Main$customButton = function (model) {
 				$elm$html$Html$text('Custom')
 			]));
 };
-var $author$project$Main$ToggleColumns = {$: 11};
+var $author$project$Main$ToggleColumns = {$: 12};
 var $author$project$Main$columnsToggle = function (model) {
 	return A2(
 		$elm$html$Html$button,
@@ -19623,13 +20199,13 @@ var $author$project$Main$columnsToggle = function (model) {
 					$elm$html$Html$Events$onClick($author$project$Main$ToggleColumns),
 					A2($elm$html$Html$Attributes$style, 'min-width', '80px')
 				]),
-			$author$project$Main$buttonBaseStyle(model.S)),
+			$author$project$Main$buttonBaseStyle(model.W)),
 		_List_fromArray(
 			[
 				$elm$html$Html$text('Two columns')
 			]));
 };
-var $author$project$Main$ToggleDegrees = {$: 10};
+var $author$project$Main$ToggleDegrees = {$: 11};
 var $author$project$Main$degreesToggle = function (model) {
 	return A2(
 		$elm$html$Html$button,
@@ -19639,14 +20215,14 @@ var $author$project$Main$degreesToggle = function (model) {
 					$elm$html$Html$Events$onClick($author$project$Main$ToggleDegrees),
 					A2($elm$html$Html$Attributes$style, 'min-width', '80px')
 				]),
-			$author$project$Main$buttonBaseStyle(model.I)),
+			$author$project$Main$buttonBaseStyle(model.J)),
 		_List_fromArray(
 			[
 				$elm$html$Html$text('Degrees')
 			]));
 };
 var $author$project$Main$SetFocus = function (a) {
-	return {$: 7, a: a};
+	return {$: 8, a: a};
 };
 var $author$project$Main$stepper = F2(
 	function (value, toMsg) {
@@ -19731,7 +20307,7 @@ var $author$project$Main$highlightFrets = function (model) {
 	}
 };
 var $author$project$Main$SetStringFocus = function (a) {
-	return {$: 8, a: a};
+	return {$: 9, a: a};
 };
 var $author$project$Main$highlightString = function (model) {
 	var _v0 = model.y;
@@ -19785,7 +20361,7 @@ var $author$project$Main$highlightToggle = function (model) {
 			]));
 };
 var $author$project$Main$SetShading = function (a) {
-	return {$: 9, a: a};
+	return {$: 10, a: a};
 };
 var $author$project$Main$shadingSelector = function (model) {
 	var options = _List_fromArray(
@@ -19832,7 +20408,7 @@ var $author$project$Main$shadingSelector = function (model) {
 		A2($elm$core$List$indexedMap, segment, options));
 };
 var $author$project$Main$ChangeStringCount = function (a) {
-	return {$: 6, a: a};
+	return {$: 7, a: a};
 };
 var $author$project$Main$stringCountControl = function (model) {
 	return A2(
@@ -19876,7 +20452,7 @@ var $author$project$Main$stringToggle = function (model) {
 				$elm$html$Html$text('Highlight string')
 			]));
 };
-var $author$project$Main$ToggleTuningList = {$: 12};
+var $author$project$Main$ToggleTuningList = {$: 13};
 var $author$project$Main$tuningLabel = function (t) {
 	return $author$project$Main$isCustom(t) ? ('Custom tuning: ' + A2(
 		$elm$core$String$join,
@@ -19895,13 +20471,13 @@ var $author$project$Main$tuningToggle = function (model) {
 					$elm$html$Html$Events$onClick($author$project$Main$ToggleTuningList),
 					A2($elm$html$Html$Attributes$style, 'min-width', '80px')
 				]),
-			$author$project$Main$buttonBaseStyle(model.al)),
+			$author$project$Main$buttonBaseStyle(model.aq)),
 		_List_fromArray(
 			[
 				$elm$html$Html$text(
 				_Utils_ap(
 					$author$project$Main$tuningLabel(model.b),
-					model.al ? ' ▴' : ' ▾'))
+					model.aq ? ' ▴' : ' ▾'))
 			]));
 };
 var $author$project$Main$setupRow = function (model) {
@@ -19940,7 +20516,7 @@ var $author$project$Main$setupRow = function (model) {
 };
 var $author$project$Main$TuneString = F2(
 	function (a, b) {
-		return {$: 4, a: a, b: b};
+		return {$: 5, a: a, b: b};
 	});
 var $author$project$Main$stringStepper = F2(
 	function (model, uiIndex) {
@@ -20012,7 +20588,7 @@ var $author$project$Main$viewOptions = function (model) {
 		_List_fromArray(
 			[
 				$author$project$Main$setupRow(model),
-				model.al ? $author$project$Main$controlBlock(
+				model.aq ? $author$project$Main$controlBlock(
 				_Utils_ap(
 					A2(
 						$elm$core$List$map,
@@ -20023,7 +20599,7 @@ var $author$project$Main$viewOptions = function (model) {
 						[
 							$author$project$Main$customButton(model)
 						]))) : $elm$html$Html$text(''),
-				(model.al && $author$project$Main$isCustom(model.b)) ? A2(
+				(model.aq && $author$project$Main$isCustom(model.b)) ? A2(
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
@@ -20043,7 +20619,7 @@ var $author$project$Main$viewOptions = function (model) {
 							$author$project$Main$stringCount(model.b))))) : $elm$html$Html$text('')
 			]));
 };
-var $author$project$Main$ToggleWakeLock = {$: 24};
+var $author$project$Main$ToggleWakeLock = {$: 25};
 var $author$project$Main$wakeLockButton = function (model) {
 	return A2(
 		$elm$html$Html$button,
@@ -20054,11 +20630,11 @@ var $author$project$Main$wakeLockButton = function (model) {
 					$elm$html$Html$Attributes$class('no-print'),
 					A2($elm$html$Html$Attributes$style, 'min-width', '120px')
 				]),
-			$author$project$Main$buttonBaseStyle(model.aJ)),
+			$author$project$Main$buttonBaseStyle(model.aN)),
 		_List_fromArray(
 			[
 				$elm$html$Html$text(
-				model.aJ ? 'Screen on' : 'Keep screen on')
+				model.aN ? 'Screen on' : 'Keep screen on')
 			]));
 };
 var $author$project$Main$viewBody = function (model) {
@@ -20120,11 +20696,11 @@ var $author$project$Main$viewBody = function (model) {
 								$author$project$Main$wakeLockButton(model)
 							]))
 					])),
-				model.H ? $author$project$Main$viewOptions(model) : $elm$html$Html$text(''),
-				model.j ? A2(
+				model.I ? $author$project$Main$viewOptions(model) : $elm$html$Html$text(''),
+				model.k ? A2(
 				$elm$html$Html$map,
 				$author$project$Main$PracticeMsg,
-				A2($author$project$Practice$view, $author$project$Main$totalWidth, model.Y)) : $elm$html$Html$text(''),
+				A2($author$project$Practice$view, $author$project$Main$totalWidth, model.aa)) : $elm$html$Html$text(''),
 				A2(
 				$elm$html$Html$div,
 				_Utils_ap(
@@ -20134,7 +20710,7 @@ var $author$project$Main$viewBody = function (model) {
 							$elm$html$Html$Attributes$style,
 							'user-select',
 							function () {
-								var _v0 = model.U;
+								var _v0 = model.X;
 								if (!_v0.$) {
 									return 'none';
 								} else {
@@ -20142,7 +20718,7 @@ var $author$project$Main$viewBody = function (model) {
 								}
 							}())
 						]),
-					model.S ? _List_fromArray(
+					model.W ? _List_fromArray(
 						[
 							A2($elm$html$Html$Attributes$style, 'display', 'grid'),
 							A2($elm$html$Html$Attributes$style, 'grid-template-columns', 'repeat(2, minmax(0, 1fr))'),
@@ -20164,15 +20740,15 @@ var $author$project$Main$viewBody = function (model) {
 };
 var $author$project$Main$view = function (model) {
 	return {
-		cw: _List_fromArray(
+		cC: _List_fromArray(
 			[
 				$author$project$Main$viewBody(model)
 			]),
-		de: 'Guitar Fretboard Visualizer'
+		di: 'Guitar Fretboard Visualizer'
 	};
 };
 var $author$project$Main$main = $elm$browser$Browser$application(
-	{cP: $author$project$Main$init, c1: $author$project$Main$UrlChanged, c2: $author$project$Main$LinkClicked, da: $author$project$Main$subscriptions, dh: $author$project$Main$update, di: $author$project$Main$view});
+	{cU: $author$project$Main$init, c6: $author$project$Main$UrlChanged, c7: $author$project$Main$LinkClicked, df: $author$project$Main$subscriptions, dk: $author$project$Main$update, dl: $author$project$Main$view});
 _Platform_export({'Main':{'init':$author$project$Main$main(
 	A2(
 		$elm$json$Json$Decode$andThen,
@@ -20181,7 +20757,7 @@ _Platform_export({'Main':{'init':$author$project$Main$main(
 				$elm$json$Json$Decode$andThen,
 				function (seed) {
 					return $elm$json$Json$Decode$succeed(
-						{bx: seed, bF: width});
+						{bC: seed, bK: width});
 				},
 				A2($elm$json$Json$Decode$field, 'seed', $elm$json$Json$Decode$int));
 		},

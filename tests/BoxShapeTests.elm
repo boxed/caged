@@ -7,6 +7,7 @@ module BoxShapeTests exposing
     , overlapCoverage
     , shapeSlugs
     , cagedChords
+    , degreeChords
     , knownChordTests
     , powerChords
     , spelling
@@ -30,7 +31,7 @@ a tuning's open strings and the scale intervals. These tests pin down that:
 
 import Dict
 import Expect
-import Main exposing (ScaleType(..), StringSet(..), Tuning, anchorOpen, deriveBox, cagedVoicings, powerVoicings, diagonalAnchor, diagonalOf, diagonalShapesFor, plainOf, fourthsFor, midiAt, nextLowString, noteAt, openAbs, openString, resizeTuning, rootSpelling, scaleFromSlug, scaleIntervals, scaleSlug, spell, standardFor, standardTuning, stringCount, thirdsFor, toggleInterval, triadVoicingsFor, tuningFromSlug, tunings, tuningsFor)
+import Main exposing (ScaleType(..), StringSet(..), Tuning, anchorOpen, deriveBox, cagedVoicings, degreeChord, hasDegreeChords, romanNumeral, powerVoicings, diagonalAnchor, diagonalOf, diagonalShapesFor, plainOf, fourthsFor, midiAt, nextLowString, noteAt, openAbs, openString, resizeTuning, rootSpelling, scaleFromSlug, scaleIntervals, scaleSlug, spell, standardFor, standardTuning, stringCount, thirdsFor, toggleInterval, triadVoicingsFor, tuningFromSlug, tunings, tuningsFor)
 import Test exposing (Test, describe, test)
 
 
@@ -1315,6 +1316,13 @@ cagedChordTypes =
     [ ChordMajor, ChordMinor, ChordDom7, ChordMaj7, ChordMin7 ]
 
 
+{-| Every chord `cagedVoicings` is asked for: the Chords tab's, and the
+diminished and augmented triads a scale's Chords row can pick. -}
+cagedSearchTypes : List ScaleType
+cagedSearchTypes =
+    cagedChordTypes ++ [ TriadDim, TriadAug ]
+
+
 {-| What a voicing cannot do without: root and third, and the seventh of a
 seventh chord. The fifth may go. -}
 essentialTones : ScaleType -> List Int
@@ -1324,6 +1332,8 @@ essentialTones scale =
         ChordDom7 -> [ 0, 4, 10 ]
         ChordMaj7 -> [ 0, 4, 11 ]
         ChordMin7 -> [ 0, 3, 10 ]
+        TriadDim -> [ 0, 3, 6 ]
+        TriadAug -> [ 0, 4, 8 ]
         _ -> [ 0, 4 ]
 
 
@@ -1377,13 +1387,13 @@ cagedChords =
                             )
                             (List.range 0 11)
                     )
-                    cagedChordTypes
+                    cagedSearchTypes
             )
             presetTunings
             ++ [ test "every voicing, in every tuning, fits under one hand: four frets, open strings aside" <|
                     \_ ->
                         Expect.equal []
-                            (cagedChordTypes
+                            (cagedSearchTypes
                                 |> List.concatMap
                                     (\scale ->
                                         List.range 0 11
@@ -1404,7 +1414,7 @@ cagedChords =
                , test "every voicing, in every tuning, takes four fingers at most, a barre counting as one" <|
                     \_ ->
                         Expect.equal []
-                            (cagedChordTypes
+                            (cagedSearchTypes
                                 |> List.concatMap
                                     (\scale ->
                                         List.range 0 11
@@ -1658,4 +1668,51 @@ powerChords =
                 , ( ChordFourths, [ "10 10 x x x x", "x 5 5 x x x", "x x x 7 8 x" ] )
                 , ( ChordSixths, [ "3 x 2 x x x", "x x 5 x 5 x", "x x x 12 x 12" ] )
                 ]
+        ]
+
+
+{-| A seven-note scale's Chords row: the triads stacked in thirds on each
+degree, named the way a key's chords are written. -}
+degreeChords : Test
+degreeChords =
+    let
+        chords scale root =
+            List.range 0 6
+                |> List.map (\d -> degreeChord scale root d |> Maybe.map (\dc -> ( dc.root, scaleName dc.quality )))
+
+        numerals scale =
+            List.map (romanNumeral scale) (List.range 0 6)
+    in
+    describe "degree chords"
+        [ test "C major's chords are C Dm Em F G Am B°" <|
+            \_ ->
+                Expect.equal
+                    [ Just ( 0, "ChordMajor" ), Just ( 2, "ChordMinor" ), Just ( 4, "ChordMinor" ), Just ( 5, "ChordMajor" ), Just ( 7, "ChordMajor" ), Just ( 9, "ChordMinor" ), Just ( 11, "TriadDim" ) ]
+                    (chords Ionian 0)
+        , test "A harmonic minor's III is augmented and its V major" <|
+            \_ ->
+                Expect.equal
+                    [ Just ( 9, "ChordMinor" ), Just ( 11, "TriadDim" ), Just ( 0, "TriadAug" ), Just ( 2, "ChordMinor" ), Just ( 4, "ChordMajor" ), Just ( 5, "ChordMajor" ), Just ( 8, "TriadDim" ) ]
+                    (chords HarmonicMinor 9)
+        , test "the numerals read the way a key's chords are written" <|
+            \_ ->
+                Expect.equal
+                    [ [ "I", "ii", "iii", "IV", "V", "vi", "vii°" ]
+                    , [ "i", "ii°", "♭III", "iv", "v", "♭VI", "♭VII" ]
+                    , [ "i", "ii", "♭III", "IV", "v", "vi°", "♭VII" ]
+                    , [ "i", "ii°", "♭III+", "iv", "V", "♭VI", "vii°" ]
+                    ]
+                    (List.map numerals [ Ionian, Aeolian, Dorian, HarmonicMinor ])
+        , test "a stack of thirds that is no triad has no chord" <|
+            \_ ->
+                -- Hungarian minor's II: D over A minor's B, a major third over a ♭5.
+                Expect.equal Nothing (degreeChord HungarianMinor 9 1)
+        , test "only seven-note scales have the row" <|
+            \_ ->
+                Expect.equal
+                    [ True, True, True, False, False, False, False, False ]
+                    (List.map hasDegreeChords [ Ionian, Diagonal Dorian, Plain HarmonicMinor, MinorPent, BebopMajor, ChordMajor, TriadMajor, ChromaticMajor ])
+        , test "B° in standard tuning has its CAGED shapes" <|
+            \_ ->
+                Expect.notEqual [] (cagedVoicings standardTuning TriadDim 11)
         ]

@@ -63,6 +63,16 @@ color — matching the style of `fretboard-reference.jpeg`.
   **Strings** row picks a three-string set (1-2-3, 2-3-4, 3-4-5, 4-5-6 on a
   six-string neck, and so on down a longer one) or shows them all at once, and the chord tones outside the lassos stay on the
   neck for context.
+- **A scale's own chords.** The **In key** card on the **Chords** tab lists
+  the triad on each degree of a seven-note scale — I ii iii IV V vi vii° in a
+  major key, i ii° ♭III iv v ♭VI ♭VII in natural minor, with the chord's name
+  under each numeral. Pick one and the boxes give way to that chord's five CAGED shapes, lassoed
+  over the scale: its root, 3rd and 5th are marked and the scale's other notes
+  stay on the neck, lightly faded. The heading spells the chord out — V **G**:
+  G R · B 3 · D 5 — and picks its notes out of the scale's, where their scale
+  degrees sit underneath. Diminished and augmented chords (vii°,
+  harmonic minor's ♭III+) get their shapes too. Add a neck per chord to see
+  a whole progression in one key, one under the other.
 - **Build your own scale.** Click any spot on the neck to add that note to
   the scale or take it out, everywhere on the neck at once. The scale buttons
   are just starting points: edit one and its button goes dark, and the heading

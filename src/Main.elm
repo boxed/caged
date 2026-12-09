@@ -30,6 +30,9 @@ port module Main exposing
     , toggleInterval
     , triadVoicingsFor
     , cagedVoicings
+    , degreeChord
+    , hasDegreeChords
+    , romanNumeral
     , powerVoicings
     , tuningFromSlug
     , tunings
@@ -138,6 +141,12 @@ type alias Neck =
     { root : Int
     , scale : ScaleType
     , stringSet : StringSet
+
+    -- The **In key** card on the Chords tab: which of the scale's own
+    -- triads (0 for I … 6 for vii°) has its CAGED shapes drawn over the
+    -- scale's notes. Kept through scale changes, so Ionian's V becomes
+    -- Dorian's v; ignored by any scale without seven notes (`degreeChord`).
+    , degree : Maybe Int
     }
 
 
@@ -181,8 +190,25 @@ type alias Board =
     -- and fifth are marked in place of the scale's, and every note not in it
     -- is drawn faded, so the neck shows what to aim for on this bar.
     , chord : Maybe Practice.SoundingChord
+
+    -- The scale's own chord picked in the **In key** card, whose CAGED shapes
+    -- are lassoed over the scale's notes in place of the boxes.
+    , degreeChord : Maybe DegreeChord
     , id : String
     , slot : Int
+    }
+
+
+{-| One of a seven-note scale's own triads, built by stacking its thirds from
+`degree` (0 for I): `root` is its pitch class, `quality` the chord type whose
+CAGED shapes `cagedVoicings` finds — `ChordMajor`, `ChordMinor`, `TriadDim` or
+`TriadAug` — and `third` and `fifth` its intervals above `root`. -}
+type alias DegreeChord =
+    { degree : Int
+    , root : Int
+    , quality : ScaleType
+    , third : Int
+    , fifth : Int
     }
 
 
@@ -308,6 +334,7 @@ type Msg
     | SetScale ScaleType
     | SetTuning Tuning
     | SetStringSet Int StringSet
+    | SetDegree Int (Maybe Int)
     | TuneString Int Int
     | TuneAll Int
     | ChangeStringCount Int
@@ -341,6 +368,41 @@ type PickerTab
     | ChordsTab
     | ChordTonesTab
     | NotesTab
+
+
+pickerTabSlug : PickerTab -> String
+pickerTabSlug tab =
+    case tab of
+        ScalesTab ->
+            "scales"
+
+        ChordsTab ->
+            "chords"
+
+        ChordTonesTab ->
+            "chord-tones"
+
+        NotesTab ->
+            "notes"
+
+
+pickerTabFromSlug : String -> Maybe PickerTab
+pickerTabFromSlug slug =
+    case slug of
+        "scales" ->
+            Just ScalesTab
+
+        "chords" ->
+            Just ChordsTab
+
+        "chord-tones" ->
+            Just ChordTonesTab
+
+        "notes" ->
+            Just NotesTab
+
+        _ ->
+            Nothing
 
 
 {-| The tab a scale's button is on. -}
@@ -385,7 +447,7 @@ init { width, seed } url key =
       , tuningOpen = False
       , scaleOpen = not compact && not state.practiceOpen
       , viewOpen = Maybe.withDefault (optionsByDefault compact state.practiceOpen) state.optionsOpen
-      , pickerTab = tabOf activeScale
+      , pickerTab = Maybe.withDefault (tabOf activeScale) state.pickerTab
       , compact = compact
       , focus = state.focus
       , stringFocus = state.stringFocus
@@ -436,6 +498,23 @@ update msg model =
                             model.necks
                 }
 
+        SetDegree i degree ->
+            -- Like a scale, a chord picked on a small screen shuts the picker.
+            sync
+                { model
+                    | scaleOpen = model.scaleOpen && not model.compact
+                    , necks =
+                        List.indexedMap
+                            (\j neck ->
+                                if j == i then
+                                    { neck | degree = degree }
+
+                                else
+                                    neck
+                            )
+                            model.necks
+                }
+
         SetTuning t ->
             -- Picking a preset is the end of the errand, so the list folds
             -- away again. Custom is not: the per-string steppers it reveals
@@ -472,7 +551,7 @@ update msg model =
                 }
 
         SetPickerTab tab ->
-            ( { model | pickerTab = tab }, Cmd.none )
+            sync { model | pickerTab = tab }
 
         ToggleViewPanel ->
             sync
@@ -662,6 +741,14 @@ update msg model =
                 , twoColumns = state.twoColumns
                 , practiceOpen = state.practiceOpen
                 , viewOpen = Maybe.withDefault (optionsByDefault model.compact state.practiceOpen) state.optionsOpen
+                , pickerTab =
+                    state.pickerTab
+                        |> Maybe.withDefault
+                            (List.drop state.active state.necks
+                                |> List.head
+                                |> Maybe.map (.scale >> tabOf)
+                                |> Maybe.withDefault model.pickerTab
+                            )
                 , practice = practice
               }
             , Cmd.map PracticeMsg practiceCmd
@@ -760,6 +847,13 @@ modelUrl model =
                             else
                                 ""
                            )
+                        ++ (case shownDegree neck of
+                                Just d ->
+                                    "&degree=" ++ String.fromInt (d + 1)
+
+                                Nothing ->
+                                    ""
+                           )
 
                 necks ->
                     "?necks="
@@ -835,17 +929,62 @@ modelUrl model =
 
             else
                 withOptions
+
+        -- The picker's tab, while it is open and showing another tab than
+        -- the one it would open on: the one holding the active neck's scale.
+        withTab =
+            if model.scaleOpen && model.pickerTab /= tabOf (activeNeck model).scale then
+                withPractice ++ "&tab=" ++ pickerTabSlug model.pickerTab
+
+            else
+                withPractice
     in
-    withPractice
+    withTab
         ++ String.concat
             (List.map (\( k, v ) -> "&" ++ k ++ "=" ++ v) (Practice.toQuery model.practice))
 
 
 {-| One neck as `root.scale`, with the string set appended in the triad modes
-that have one: `A.minor-pent`, `C.triad-major.2-3-4`. -}
+that have one, and the chord picked in the In key card as `d` and its degree:
+`A.minor-pent`, `C.triad-major.2-3-4`, `C.ionian.d5`. -}
 neckSlug : Neck -> String
 neckSlug neck =
-    rootSlug neck.root ++ "." ++ scaleSlug neck.scale ++ triadStrings neck
+    rootSlug neck.root
+        ++ "."
+        ++ scaleSlug neck.scale
+        ++ triadStrings neck
+        ++ (case shownDegree neck of
+                Just d ->
+                    ".d" ++ String.fromInt (d + 1)
+
+                Nothing ->
+                    ""
+           )
+
+
+{-| The neck's picked chord, if its scale has chords to pick from: the
+pick is kept through a pentatonic, but not written to the URL there. -}
+shownDegree : Neck -> Maybe Int
+shownDegree neck =
+    if hasDegreeChords neck.scale then
+        neck.degree
+
+    else
+        Nothing
+
+
+{-| A degree as the URL writes it, 1 to 7. -}
+degreeFromSlug : String -> Maybe Int
+degreeFromSlug str =
+    String.toInt str
+        |> Maybe.andThen
+            (\d ->
+                if d >= 1 && d <= 7 then
+                    Just (d - 1)
+
+                else
+                    Nothing
+            )
 
 
 {-| The string-set selector only exists in the triad modes, so it is only
@@ -868,15 +1007,22 @@ neckFromSlug : String -> Maybe Neck
 neckFromSlug str =
     case String.split "." str of
         [ r, sc ] ->
-            Maybe.map2 (\root scale -> { root = root, scale = scale, stringSet = AllStrings })
+            Maybe.map2 (\root scale -> { root = root, scale = scale, stringSet = AllStrings, degree = Nothing })
                 (rootFromSlug r)
                 (scaleFromSlug sc)
 
-        [ r, sc, set ] ->
-            Maybe.map3 (\root scale stringSet -> { root = root, scale = scale, stringSet = stringSet })
-                (rootFromSlug r)
-                (scaleFromSlug sc)
-                (stringSetFromSlug set)
+        [ r, sc, extra ] ->
+            if String.startsWith "d" extra then
+                Maybe.map3 (\root scale degree -> { root = root, scale = scale, stringSet = AllStrings, degree = Just degree })
+                    (rootFromSlug r)
+                    (scaleFromSlug sc)
+                    (degreeFromSlug (String.dropLeft 1 extra))
+
+            else
+                Maybe.map3 (\root scale stringSet -> { root = root, scale = scale, stringSet = stringSet, degree = Nothing })
+                    (rootFromSlug r)
+                    (scaleFromSlug sc)
+                    (stringSetFromSlug extra)
 
         _ ->
             Nothing
@@ -1176,6 +1322,10 @@ type alias UrlState =
     , practiceOpen : Bool
     , optionsOpen : Maybe Bool
 
+    -- The scale picker's tab, when the link names one (`Nothing`: the tab
+    -- holding the active neck's scale).
+    , pickerTab : Maybe PickerTab
+
     -- Every parameter, for the Practice panel to read its settings from.
     , query : List ( String, String )
     }
@@ -1218,6 +1368,7 @@ parseUrl url =
                     |> Maybe.withDefault defaultNeck.root
             , scale = scale
             , stringSet = stringSet
+            , degree = lookup "degree" |> Maybe.andThen degreeFromSlug
             }
 
         -- `roots` is the old multi-root param: a list of roots all sharing one
@@ -1227,7 +1378,7 @@ parseUrl url =
             lookup "roots"
                 |> Maybe.map (String.split "-" >> List.filterMap rootFromSlug)
                 |> Maybe.withDefault []
-                |> List.map (\r -> { root = r, scale = scale, stringSet = stringSet })
+                |> List.map (\r -> { root = r, scale = scale, stringSet = stringSet, degree = Nothing })
 
         necks =
             case lookup "necks" |> Maybe.map (String.split "," >> List.filterMap neckFromSlug) of
@@ -1278,6 +1429,7 @@ parseUrl url =
     , twoColumns = lookup "cols" == Just "2"
 
     , practiceOpen = lookup "practice" == Just "1"
+    , pickerTab = lookup "tab" |> Maybe.andThen pickerTabFromSlug
     , optionsOpen =
         case lookup "options" of
             Just "1" ->
@@ -1314,7 +1466,7 @@ activeNeck model =
 {-| What a bare page opens on: C major, the first scale in the picker. -}
 defaultNeck : Neck
 defaultNeck =
-    { root = 0, scale = Ionian, stringSet = AllStrings }
+    { root = 0, scale = Ionian, stringSet = AllStrings, degree = Nothing }
 
 
 {-| Applies an edit to the active neck and leaves the rest alone — every
@@ -1359,6 +1511,10 @@ activeBoard model =
 
 boardAt : Model -> Int -> Neck -> Board
 boardAt model i neck =
+    let
+        picked =
+            neck.degree |> Maybe.andThen (degreeChord neck.scale neck.root)
+    in
     { root = neck.root
     , scale = neck.scale
     , stringSet = normalizeSet (stringCount model.tuning) neck.stringSet
@@ -1367,7 +1523,21 @@ boardAt model i neck =
     , stringFocus = model.stringFocus
     , shading = model.shading
     , degrees = model.degrees
-    , chord = Practice.soundingChord model.practiceOpen model.practice
+    , chord =
+        -- A chord picked on the neck itself beats the band's: it was asked
+        -- for on this neck.
+        case picked of
+            Just dc ->
+                Just
+                    { root = dc.root
+                    , third = dc.third
+                    , fifth = dc.fifth
+                    , tones = List.map (\t -> modBy 12 (dc.root + t)) [ 0, dc.third, dc.fifth ]
+                    }
+
+            Nothing ->
+                Practice.soundingChord model.practiceOpen model.practice
+    , degreeChord = picked
     , id = "n" ++ String.fromInt i ++ "-"
     , slot = i
     }
@@ -2627,6 +2797,160 @@ isPowerChord scale =
     List.member scale [ ChordPower, ChordPowerInv, ChordPowerFlat5, ChordPowerFull, ChordPowerAdd9, ChordFourths, ChordSixths, ChordOctave ]
 
 
+{-| Scales with an **In key** card: the seven-note ones, whose thirds stack
+into one triad on each degree — the modes, harmonic, melodic and their
+modes, the exotic heptatonics, and any custom scale of seven notes. -}
+hasDegreeChords : ScaleType -> Bool
+hasDegreeChords scale =
+    tabOf scale == ScalesTab && List.length (dedupeInts (scaleIntervals scale)) == 7
+
+
+dedupeInts : List Int -> List Int
+dedupeInts xs =
+    List.foldr
+        (\x acc ->
+            if List.member x acc then
+                acc
+
+            else
+                x :: acc
+        )
+        []
+        (List.sort (List.map (modBy 12) xs))
+
+
+{-| The scale's own triad on a degree (0 for I), stacked in thirds from it:
+the degree's note, the one two steps up and the one four steps up. `Nothing`
+for a scale without seven notes, and for a stack that is not a major, minor,
+diminished or augmented triad — Hungarian minor's II is a major third over a
+♭5, which has no CAGED shapes to draw. -}
+degreeChord : ScaleType -> Int -> Int -> Maybe DegreeChord
+degreeChord scale root degree =
+    let
+        intervals =
+            dedupeInts (scaleIntervals scale)
+
+        at i =
+            List.drop (modBy 7 i) intervals |> List.head |> Maybe.withDefault 0
+
+        bottom =
+            at degree
+
+        third =
+            modBy 12 (at (degree + 2) - bottom)
+
+        fifth =
+            modBy 12 (at (degree + 4) - bottom)
+
+        quality =
+            case ( third, fifth ) of
+                ( 4, 7 ) ->
+                    Just ChordMajor
+
+                ( 3, 7 ) ->
+                    Just ChordMinor
+
+                ( 3, 6 ) ->
+                    Just TriadDim
+
+                ( 4, 8 ) ->
+                    Just TriadAug
+
+                _ ->
+                    Nothing
+    in
+    if hasDegreeChords scale && degree >= 0 && degree < 7 then
+        Maybe.map
+            (\q ->
+                { degree = degree
+                , root = modBy 12 (root + bottom)
+                , quality = q
+                , third = third
+                , fifth = fifth
+                }
+            )
+            quality
+
+    else
+        Nothing
+
+
+{-| A degree's Roman numeral as a key's chords are written: upper case for a
+major or augmented triad, lower for a minor or diminished one, ° and + for
+the last two, and a ♭ or ♯ for a degree off the major scale's — so Aeolian
+reads i ii° ♭III iv v ♭VI ♭VII. A stack with no triad name keeps its bare
+numeral. -}
+romanNumeral : ScaleType -> Int -> String
+romanNumeral scale degree =
+    let
+        numeral =
+            List.drop degree [ "I", "II", "III", "IV", "V", "VI", "VII" ] |> List.head |> Maybe.withDefault "?"
+
+        intervals =
+            dedupeInts (scaleIntervals scale)
+
+        off =
+            modBy 12
+                ((List.drop degree intervals |> List.head |> Maybe.withDefault 0)
+                    - (List.drop degree [ 0, 2, 4, 5, 7, 9, 11 ] |> List.head |> Maybe.withDefault 0)
+                    + 6
+                )
+                - 6
+
+        accidental =
+            if abs off > 2 then
+                ""
+
+            else
+                List.drop (off + 2) [ "𝄫", "♭", "", "♯", "𝄪" ] |> List.head |> Maybe.withDefault ""
+    in
+    case degreeChord scale 0 degree |> Maybe.map .quality of
+        Just ChordMinor ->
+            accidental ++ String.toLower numeral
+
+        Just TriadDim ->
+            accidental ++ String.toLower numeral ++ "°"
+
+        Just TriadAug ->
+            accidental ++ numeral ++ "+"
+
+        _ ->
+            accidental ++ numeral
+
+
+{-| A degree chord's name, its root spelled as the scale spells it: Dm, B°. -}
+degreeChordName : Board -> DegreeChord -> String
+degreeChordName board dc =
+    spelledName board dc.root
+        ++ (case dc.quality of
+                ChordMinor ->
+                    "m"
+
+                TriadDim ->
+                    "°"
+
+                TriadAug ->
+                    "+"
+
+                _ ->
+                    ""
+           )
+
+
+{-| A degree chord's name for the scale's root on a neck, which the Chords
+row's buttons print under their numerals. -}
+degreeChordLabel : Board -> Int -> Maybe String
+degreeChordLabel board degree =
+    degreeChord board.scale board.root degree |> Maybe.map (degreeChordName board)
+
+
+{-| Whether a neck draws lassos around voicings rather than regions: a chord
+or triad mode, or a scale with one of its chords picked. -}
+isLassoedBoard : Board -> Bool
+isLassoedBoard board =
+    isLassoed board.scale || board.degreeChord /= Nothing
+
+
 {-| The triad modes (major, minor, diminished, augmented, sus2, sus4): not scales either, but chords — three notes, drawn as
 lassos around each close-position voicing instead of CAGED boxes. -}
 isTriad : ScaleType -> Bool
@@ -2985,8 +3309,19 @@ chordSearch tuning scale root ( lo, hi ) =
         tone ( s, f ) =
             modBy 12 (noteAt tuning s f - root)
 
+        -- A diminished or augmented chord's fifth is what makes it one, so
+        -- it cannot go the way a perfect fifth can.
         essential =
-            [ 0, thirdOf scale, seventhOf scale ] |> List.filter (\t -> t >= 0)
+            [ 0
+            , thirdOf scale
+            , seventhOf scale
+            , if fifthInterval scale == 7 then
+                -1
+
+              else
+                fifthInterval scale
+            ]
+                |> List.filter (\t -> t >= 0)
 
         shortest =
             min 4 n
@@ -4759,13 +5094,35 @@ scaleTitleParts board =
                 ]
 
             else
-                List.map2 noteChip (spelledNotes board) (intervalLabels board.scale)
+                List.map3
+                    (\pc note degree ->
+                        noteChipWith
+                            (case board.degreeChord of
+                                Just dc ->
+                                    List.member pc (List.map (\t -> modBy 12 (dc.root + t)) [ 0, dc.third, dc.fifth ])
+
+                                Nothing ->
+                                    False
+                            )
+                            note
+                            degree
+                    )
+                    (scaleNotes board)
+                    (spelledNotes board)
+                    (intervalLabels board.scale)
                     ++ (if isTriad board.scale then
                             [ aside (stringSetLabel board.stringSet) ]
 
                         else
                             []
                        )
+                ++ (case board.degreeChord of
+                        Just dc ->
+                            [ degreeChordChips board dc ]
+
+                        Nothing ->
+                            []
+                   )
     in
     [ div
         [ style "font-size" "22px"
@@ -4984,7 +5341,23 @@ degreeName board n =
 bracketed pair this used to print on a line of its own. A common minimum width
 keeps the degrees lined up into their own row. -}
 noteChip : String -> String -> Html Msg
-noteChip note degree =
+noteChip =
+    noteChipWith False
+
+
+{-| A note chip, in the page's text color rather than muted when `strong`:
+the notes of the chord picked in the In key card, so they stand out of the
+scale's list with their scale degrees under them. -}
+noteChipWith : Bool -> String -> String -> Html Msg
+noteChipWith strong note degree =
+    let
+        color =
+            if strong then
+                "var(--text)"
+
+            else
+                "var(--text-2)"
+    in
     div
         [ style "display" "inline-flex"
         , style "flex-direction" "column"
@@ -4995,15 +5368,68 @@ noteChip note degree =
         [ span
             [ style "font-size" "13px"
             , style "font-weight" "600"
-            , style "color" "var(--text-2)"
+            , style "color" color
             ]
             [ text note ]
         , span
             [ style "font-size" "10px"
-            , style "color" "var(--text-2)"
+            , style "color" color
             , style "opacity" "0.75"
             ]
             [ text degree ]
+        ]
+
+
+{-| The chord picked in the In key card, beside the scale's notes: its numeral
+and name, then its notes over their degrees in the chord (R 3 5,
+R ♭3 ♭5 …), set off from the scale by a rule. Built to the scale chips'
+height, so the heading stays one band. -}
+degreeChordChips : Board -> DegreeChord -> Html Msg
+degreeChordChips board dc =
+    let
+        thirdLabel =
+            if dc.third == 3 then
+                "♭3"
+
+            else
+                "3"
+
+        fifthLabel =
+            case dc.fifth of
+                6 ->
+                    "♭5"
+
+                8 ->
+                    "♯5"
+
+                _ ->
+                    "5"
+
+        tone interval label =
+            noteChipWith True (spelledName board (dc.root + interval)) label
+    in
+    div
+        [ style "display" "flex"
+        , style "align-items" "center"
+        , style "gap" "0 10px"
+        , style "padding-left" "12px"
+        , style "border-left" "1px solid var(--btn-bd)"
+        ]
+        [ -- The name on one line and larger than the notes, so the root note
+          -- beside it does not read as a second G.
+          div
+            [ style "display" "inline-flex"
+            , style "align-items" "baseline"
+            , style "gap" "6px"
+            , style "line-height" "1.2"
+            , style "margin-right" "2px"
+            ]
+            [ span [ style "font-size" "13px", style "color" "var(--text-2)" ] [ text (romanNumeral board.scale dc.degree) ]
+            , span [ style "font-size" "18px", style "font-weight" "600" ] [ text (degreeChordName board dc) ]
+            ]
+        , tone 0 "R"
+        , tone dc.third thirdLabel
+        , tone dc.fifth fifthLabel
         ]
 
 
@@ -5128,6 +5554,67 @@ neckHeading model slot board =
           else
             text ""
         ]
+
+
+{-| A button of the In key card: None, or one of the scale's own triads, its
+numeral over its name (`V` over `G`). Pressing the lit one again puts it
+away. A degree whose stack is no triad (`degreeChord`) is shown but cannot be
+picked. -}
+degreeButton : Int -> Board -> Maybe Int -> Html Msg
+degreeButton slot board degree =
+    let
+        active =
+            Maybe.map .degree board.degreeChord == degree
+
+        target =
+            if active then
+                Nothing
+
+            else
+                degree
+    in
+    case degree of
+        Nothing ->
+            button
+                ([ onClick (SetDegree slot Nothing)
+                 , style "min-width" "56px"
+                 , style "align-self" "stretch"
+                 ]
+                    ++ buttonBaseStyle active
+                )
+                [ text "None" ]
+
+        Just d ->
+            let
+                name =
+                    degreeChordLabel board d
+            in
+            button
+                ([ onClick (SetDegree slot target)
+                 , style "min-width" "48px"
+                 , style "padding" "3px 8px"
+                 , style "line-height" "1.15"
+                 , Html.Attributes.disabled (name == Nothing)
+                 , Html.Attributes.title
+                    (case name of
+                        Just n ->
+                            "Show the " ++ n ++ " chord's CAGED shapes over the scale"
+
+                        Nothing ->
+                            "This degree's thirds do not stack into a triad"
+                    )
+                 ]
+                    ++ buttonBaseStyle active
+                    ++ (if name == Nothing then
+                            [ style "opacity" "0.45", style "cursor" "default" ]
+
+                        else
+                            []
+                       )
+                )
+                [ div [ style "font-size" "15px" ] [ text (romanNumeral board.scale d) ]
+                , div [ style "font-size" "11px", style "opacity" "0.8" ] [ text (Maybe.withDefault "—" name) ]
+                ]
 
 
 {-| The heading drawn as a button: the same name and notes as a printed
@@ -5274,7 +5761,8 @@ scalePicker model =
 
                 ChordsTab ->
                     pickerCards
-                        [ scaleGroup "CAGED shapes"
+                        [ inKeyGroup model
+                        , scaleGroup "CAGED shapes"
                             [ scaleButton model ChordMajor "Major"
                             , scaleButton model ChordMinor "Minor"
                             , scaleButton model ChordDom7 "7"
@@ -5437,6 +5925,37 @@ pickerCards groups =
         , style "gap" "8px"
         ]
         groups
+
+
+{-| The Chords tab's **In key** card: the chords of the neck's own scale,
+whose CAGED shapes are drawn over its notes (`degreeChord`). Picking one
+keeps the scale, where every other button in the picker replaces it. A neck
+without a seven-note scale has no key to take chords from, and the card says
+so. -}
+inKeyGroup : Model -> Html Msg
+inKeyGroup model =
+    let
+        slot =
+            clampIndex model.necks model.active
+
+        board =
+            activeBoard model
+    in
+    if hasDegreeChords board.scale then
+        scaleGroup ("In " ++ rootSpelling board.scale board.root ++ " " ++ scaleTitle board.scale)
+            (degreeButton slot board Nothing
+                :: List.map (degreeButton slot board << Just) (List.range 0 6)
+            )
+
+    else
+        scaleGroup "In key"
+            [ span
+                [ style "font-size" "13px"
+                , style "color" "var(--text-2)"
+                , style "padding" "6px 4px"
+                ]
+                [ text "Pick a seven-note scale, such as Major, to see the chords in its key." ]
+            ]
 
 
 {-| A family of buttons as a tinted card, its name (if it has one) above the
@@ -6015,7 +6534,7 @@ viewFretboard board =
         -- shapes, so there the whole neck — inlay dots, fret lines and strings
         -- alike — goes under the lassos.
         neckAndRegions =
-            if isLassoed board.scale then
+            if isLassoedBoard board then
                 drawFretMarkers strings ++ drawFretLines strings ++ drawStrings board ++ drawBoxRegions board
 
             else
@@ -6075,6 +6594,19 @@ drawHitAreas board =
 
 drawBoxRegions : Board -> List (Svg.Svg Msg)
 drawBoxRegions board =
+    case board.degreeChord of
+        Just dc ->
+            -- One of the scale's own chords picked: its CAGED shapes go over
+            -- the scale's notes in place of the boxes, which would only bury
+            -- them in color.
+            drawLassos board True (cagedVoicings board.tuning dc.quality dc.root)
+
+        Nothing ->
+            drawScaleRegions board
+
+
+drawScaleRegions : Board -> List (Svg.Svg Msg)
+drawScaleRegions board =
     if isChromatic board.scale then
         -- The all-notes map is not a scale: every fret is a scale tone, so a
         -- CAGED box would cover the whole neck. Show the bare fretboard.
@@ -7488,7 +8020,16 @@ noteFade board s n =
         [ SA.opacity (String.fromFloat offStringOpacity) ]
 
     else if offChord then
-        [ SA.opacity (String.fromFloat offChordOpacity) ]
+        [ SA.opacity
+            (String.fromFloat
+                (if board.degreeChord == Nothing then
+                    offChordOpacity
+
+                 else
+                    offDegreeChordOpacity
+                )
+            )
+        ]
 
     else
         []
@@ -7500,6 +8041,14 @@ what you are soloing with. -}
 offChordOpacity : Float
 offChordOpacity =
     0.4
+
+
+{-| How far back the scale's other notes are drawn under a chord picked in the
+In key card: lighter still, since seeing the chord among the scale is the
+point of picking it there. -}
+offDegreeChordOpacity : Float
+offDegreeChordOpacity =
+    0.6
 
 
 
@@ -7614,10 +8163,10 @@ viewLegend : Board -> Html Msg
 viewLegend board =
     let
         boxes =
-            if isChromatic board.scale || isPlain board.scale || board.shading == Unshaded then
+            if board.degreeChord == Nothing && (isChromatic board.scale || isPlain board.scale) || board.shading == Unshaded then
                 []
 
-            else if isCagedChord board.scale then
+            else if isCagedChord board.scale || board.degreeChord /= Nothing then
                 legendText "Shapes:"
                     :: List.map (legendRing board) (List.indexedMap Tuple.pair cagedShapeNames)
 
@@ -7651,7 +8200,7 @@ viewLegend board =
 
                 -- With the colors off a box scale draws no shapes to gray out.
                 Just _ ->
-                    if board.shading == Unshaded && not (isLassoed board.scale) then
+                    if board.shading == Unshaded && not (isLassoedBoard board) then
                         []
 
                     else

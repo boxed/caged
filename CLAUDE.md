@@ -455,6 +455,47 @@ Chords is **Chord tones** (triads and arpeggios): what chords are made of.
   chord tones, one per string, on the neck, playable, with root, third (and
   seventh) present on six strings.
 
+## Chords in key
+
+A seven-note scale (`hasDegreeChords`: picker tab Scales, seven distinct
+intervals — so not bebop, pentatonics or the symmetric scales) can have one of
+its own triads drawn over it. They are picked in the **In key** card, first on
+the Chords tab (`inKeyGroup`): None, then one button per degree, its Roman
+numeral over the chord's name. Unlike every other picker button it keeps the
+scale. For any other scale the card just says to pick a seven-note one.
+
+`neck.degree : Maybe Int` (0 = I) is the pick; it survives scale and root
+changes (Ionian's V becomes Dorian's v) and is simply ignored by a scale
+without seven notes.
+
+- **`degreeChord scale root d`** stacks thirds from the degree (scale steps
+  d, d+2, d+4) and names the stack: `ChordMajor`, `ChordMinor`, `TriadDim` or
+  `TriadAug` as the `quality` handed to `cagedVoicings`. Any other stack
+  (Hungarian minor's II, a major third over a ♭5) is `Nothing`, and its
+  button is disabled. `romanNumeral` writes the numeral the usual way — case
+  from the quality, ° and +, and a ♭/♯ for a degree off the major scale's.
+- **`boardAt` turns the pick into `board.degreeChord`** and also into
+  `board.chord`, so the markers mark the chord's root/3rd/5th exactly as under
+  the Practice band; a pick on the neck beats the band's chord. The scale's
+  other notes fade less than under the band (`offDegreeChordOpacity`, 0.6),
+  since seeing the scale around the chord is the point.
+- **Drawing**: `drawBoxRegions` lassos `cagedVoicings` for the chord instead
+  of drawing the boxes (or diagonal shapes), and `isLassoedBoard` gives it the
+  lassoed draw order and the Shapes legend.
+- **Heading**: after the scale's notes, `degreeChordChips` sets off the chord
+  behind a rule — numeral and name on one line (the name larger, so the root
+  chip beside it does not read as a second G), then its notes over their
+  degrees in the chord (R 3 5, R ♭3 ♭5 …). The chord's notes in the scale's
+  own list are drawn in `--text` instead of muted (`noteChipWith`), so their
+  scale degrees read off there. It is in `scaleTitleParts`, so it prints.
+- **`chordSearch` requires an altered fifth**: a diminished or augmented
+  chord's ♭5/♯5 is essential (a perfect fifth still may go). The `cagedChords`
+  tests run over `TriadDim`/`TriadAug` too (`cagedSearchTypes`); `degreeChords`
+  pins the chords and numerals.
+- **URL**: `&degree=5` (1-based) on a single neck, `.d5` appended to the neck
+  in `?necks=` (`C.ionian.d5`); written only for a seven-note scale
+  (`shownDegree`).
+
 ## Power chords
 
 Two cards on the Chords tab hold fixed grips (`isPowerChord`), lassoed like
@@ -581,11 +622,13 @@ neck's **heading is its controls**:
 - **The scale picker** is two parts: *what* to show, then *how*. What is one
   panel (`--surface`, bordered) behind a tab bar (`pickerTabs`): **Scales**
   (Modes, Pentatonic, Harmonic, Melodic, Bebop, Symmetric, Exotic), **Chords**
-  (the CAGED chord shapes), **Chord tones** (Triads, Arpeggios — what chords are made of, not chords you strum,
+  (the CAGED chord shapes, and the **In key** card, see **Chords in key**), **Chord tones** (Triads, Arpeggios — what chords are made of, not chords you strum,
   hence not "Chords") and **All notes**, one tab showing at a time.
-  `pickerTab` is on the model but, like the other drawer state, not in the
-  URL; opening the picker under a neck turns it to the tab that holds that
-  neck's scale (`tabOf`), and switching tabs only browses. The tab holding the
+  `pickerTab` is on the model and in the URL as `&tab=` (`pickerTabSlug`:
+  `scales`, `chords`, `chord-tones`, `notes`), written only while the picker
+  is open on another tab than `tabOf` the active neck's scale — the one it
+  opens on, and what a link without `tab` gets. Opening the picker under a
+  neck turns it to that tab, and switching tabs only browses. The tab holding the
   current scale carries a dot while another tab is showing.
   Inside a tab each family is a tinted card (`scaleGroup`, `--group-bg`)
   with its uppercase name on top; the cards flow and wrap (`pickerCards`). The
@@ -883,6 +926,8 @@ address bar is always a link to exactly what is on screen.
   Colors / Monochrome / Off and Two
   columns switches,
   omitted when off.
+- `&tab=chords` carries the scale picker's tab while it is open on another
+  one than the active neck's scale is on.
 - `&options=1`/`0` and `&practice=1` carry the two drawers, and every setting
   in the Practice panel follows (`Practice.toQuery`, see **Practice**).
 - The old `?roots=C-E-G` multi-root param is still **parsed** (a list of roots
