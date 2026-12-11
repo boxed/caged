@@ -31,7 +31,7 @@ a tuning's open strings and the scale intervals. These tests pin down that:
 
 import Dict
 import Expect
-import Main exposing (ScaleType(..), StringSet(..), Tuning, anchorOpen, deriveBox, cagedVoicings, degreeChord, hasDegreeChords, romanNumeral, powerVoicings, diagonalAnchor, diagonalOf, diagonalShapesFor, plainOf, fourthsFor, midiAt, nextLowString, noteAt, openAbs, openString, resizeTuning, rootSpelling, scaleFromSlug, scaleIntervals, scaleSlug, spell, standardFor, standardTuning, stringCount, thirdsFor, toggleInterval, triadVoicingsFor, tuningFromSlug, tunings, tuningsFor)
+import Main exposing (ScaleType(..), StringSet(..), Tuning, anchorOpen, deriveBox, cagedVoicings, fingering, degreeChord, hasDegreeChords, romanNumeral, powerVoicings, diagonalAnchor, diagonalOf, diagonalShapesFor, plainOf, fourthsFor, midiAt, nextLowString, noteAt, openAbs, openString, resizeTuning, rootSpelling, scaleFromSlug, scaleIntervals, scaleSlug, spell, standardFor, standardTuning, stringCount, thirdsFor, toggleInterval, triadVoicingsFor, tuningFromSlug, tunings, tuningsFor)
 import Test exposing (Test, describe, test)
 
 
@@ -1338,8 +1338,8 @@ essentialTones scale =
 
 
 {-| Every CAGED voicing, in every tuning and from every root, is all chord
-tones, one note per string, on the neck — and on a full six strings it has
-everything the chord needs, fits in four frets and takes four fingers at most.
+tones, one note per string, on the neck, and has a fingering a hand can hold
+(`Main.fingering`); on a full six strings it has everything the chord needs.
 Which voicings they are is `knownChordTests`' business. -}
 cagedChords : Test
 cagedChords =
@@ -1390,7 +1390,7 @@ cagedChords =
                     cagedSearchTypes
             )
             presetTunings
-            ++ [ test "every voicing, in every tuning, fits under one hand: four frets, open strings aside" <|
+            ++ [ test "every voicing, in every tuning, has a fingering a hand can hold" <|
                     \_ ->
                         Expect.equal []
                             (cagedSearchTypes
@@ -1398,28 +1398,7 @@ cagedChords =
                                     (\scale ->
                                         List.range 0 11
                                             |> List.concatMap (\root -> List.concatMap (\tuning -> cagedVoicings tuning scale root) presetTunings)
-                                            |> List.filter
-                                                (\v ->
-                                                    let
-                                                        fretted =
-                                                            List.filter ((<) 0) (List.map Tuple.second v.notes)
-                                                    in
-                                                    Maybe.map2 (-) (List.maximum fretted) (List.minimum fretted)
-                                                        |> Maybe.map (\span -> span > 3)
-                                                        |> Maybe.withDefault False
-                                                )
-                                            |> List.map (\v -> ( scaleName scale, v.notes ))
-                                    )
-                            )
-               , test "every voicing, in every tuning, takes four fingers at most, a barre counting as one" <|
-                    \_ ->
-                        Expect.equal []
-                            (cagedSearchTypes
-                                |> List.concatMap
-                                    (\scale ->
-                                        List.range 0 11
-                                            |> List.concatMap (\root -> List.concatMap (\tuning -> cagedVoicings tuning scale root) presetTunings)
-                                            |> List.filter (\v -> fingersFor v.notes > 4)
+                                            |> List.filter (\v -> fingering v.notes == Nothing)
                                             |> List.map (\v -> ( scaleName scale, v.notes ))
                                     )
                             )
@@ -1436,40 +1415,6 @@ cagedChords =
                             )
                ]
         )
-
-
-
-{-| Fingers a grip takes: one per fretted note, except that a barre — the
-lowest fret, held on two or more strings, laid from the high e with nothing
-open or unplayed under it — is one finger for all the notes
-it covers. -}
-fingersFor : List ( Int, Int ) -> Int
-fingersFor notes =
-    let
-        fretted =
-            List.filter (\( _, f ) -> f > 0) notes
-    in
-    case List.minimum (List.map Tuple.second fretted) of
-        Nothing ->
-            0
-
-        Just low ->
-            let
-                at =
-                    List.map Tuple.first (List.filter (\( _, f ) -> f == low) fretted)
-
-                -- From the high e, as a finger lies across the neck.
-                between =
-                    List.range 1 (List.maximum at |> Maybe.withDefault 0)
-
-                barre =
-                    List.length at >= 2 && List.all (\s -> List.any (\( s2, f ) -> s2 == s && f >= low) fretted) between
-            in
-            if barre then
-                1 + List.length (List.filter (\( _, f ) -> f > low) fretted)
-
-            else
-                List.length fretted
 
 
 
@@ -1494,7 +1439,7 @@ knownChords =
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 5, ChordMinor, "Fm" ), [ "1 3 3 1 1 1" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 11, ChordMinor, "Bm" ), [ "x 2 4 4 3 2" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 0, ChordMinor, "Cm" ), [ "x 3 5 5 4 3" ] )
-    , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 9, ChordDom7, "A7" ), [ "x 0 2 0 2 0" ] )
+    , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 9, ChordDom7, "A7" ), [ "x 0 2 0 2 0", "x 0 2 2 2 3" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 4, ChordDom7, "E7" ), [ "0 2 0 1 0 0" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 2, ChordDom7, "D7" ), [ "x x 0 2 1 2" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 7, ChordDom7, "G7" ), [ "3 2 0 0 0 1" ] )
@@ -1505,7 +1450,7 @@ knownChords =
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 2, ChordMaj7, "Dmaj7" ), [ "x x 0 2 2 2" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 4, ChordMaj7, "Emaj7" ), [ "0 2 1 1 0 0" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 0, ChordMajor, "C" ), [ "x 3 5 5 5 3" ] )
-    , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 0, ChordMajor, "C" ), [ "8 7 5 5 5 8" ] )
+    , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 0, ChordMajor, "C" ), [ "8 7 5 5 5 x" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 0, ChordMajor, "C" ), [ "8 10 10 9 8 8" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 0, ChordMajor, "C" ), [ "x x 10 12 13 12" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 7, ChordMajor, "G" ), [ "3 5 5 4 3 3" ] )
@@ -1518,10 +1463,10 @@ knownChords =
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 9, ChordMin7, "Am7" ), [ "x 0 2 0 1 0" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 4, ChordMin7, "Em7" ), [ "0 2 0 0 0 0", "0 2 2 0 3 0" ] )
     , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 2, ChordMin7, "Dm7" ), [ "x x 0 2 1 1" ] )
-    , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 11, ChordMin7, "Bm7" ), [ "x 2 0 2 0 2" ] )
+    , ( { name = "E A D G B E", slug = "E A D G B E", strings = [ 4, 11, 7, 2, 9, 4 ] }, ( 11, ChordMin7, "Bm7" ), [ "x 2 0 2 0 2", "x 2 0 2 3 2" ] )
     , ( { name = "D A D G B E", slug = "D A D G B E", strings = [ 4, 11, 7, 2, 9, 2 ] }, ( 2, ChordMajor, "D" ), [ "0 0 0 2 3 2" ] )
     , ( { name = "D A D G B E", slug = "D A D G B E", strings = [ 4, 11, 7, 2, 9, 2 ] }, ( 2, ChordMinor, "Dm" ), [ "0 0 0 2 3 1" ] )
-    , ( { name = "D A D G B E", slug = "D A D G B E", strings = [ 4, 11, 7, 2, 9, 2 ] }, ( 2, ChordDom7, "D7" ), [ "0 0 0 2 1 2" ] )
+    , ( { name = "D A D G B E", slug = "D A D G B E", strings = [ 4, 11, 7, 2, 9, 2 ] }, ( 2, ChordDom7, "D7" ), [ "0 0 0 2 1 2", "0 3 0 2 3 2" ] )
     , ( { name = "D A D G A D", slug = "D A D G A D", strings = [ 2, 9, 7, 2, 9, 2 ] }, ( 2, ChordMajor, "D" ), [ "0 0 4 2 0 0" ] )
     , ( { name = "D G D G B D", slug = "D G D G B D", strings = [ 2, 11, 7, 2, 7, 2 ] }, ( 7, ChordMajor, "G" ), [ "0 0 0 0 0 0", "x 0 0 0 0 0" ] )
     , ( { name = "D G D G B D", slug = "D G D G B D", strings = [ 2, 11, 7, 2, 7, 2 ] }, ( 0, ChordMajor, "C" ), [ "5 5 5 5 5 5", "x 5 5 5 5 5" ] )
@@ -1531,7 +1476,39 @@ knownChords =
     , ( { name = "D A D F# A D", slug = "D A D F# A D", strings = [ 2, 9, 6, 2, 9, 2 ] }, ( 9, ChordMajor, "A" ), [ "7 7 7 7 7 7", "x 7 7 7 7 7" ] )
     , ( { name = "E B E G# B E", slug = "E B E G# B E", strings = [ 4, 11, 8, 4, 11, 4 ] }, ( 4, ChordMajor, "E" ), [ "0 0 0 0 0 0" ] )
     , ( { name = "E B E G# B E", slug = "E B E G# B E", strings = [ 4, 11, 8, 4, 11, 4 ] }, ( 9, ChordMajor, "A" ), [ "5 5 5 5 5 5", "x 5 5 5 5 5" ] )
+    , ( fourthsFor 6, ( 0, ChordMajor, "C" ), [ "x 3 5 5 4 x" ] )
+    , ( fourthsFor 6, ( 0, ChordMajor, "C" ), [ "x x 10 9 7 7", "8 10 10 9 7 7" ] )
+    , ( fourthsFor 6, ( 0, ChordMajor, "C" ), [ "x x 10 12 12 11" ] )
     ]
+
+
+{-| Grips no hand can hold (`Main.fingering`), as charts low string first.
+A grip is the same for the hand in any tuning, so this holds the hand model
+itself rather than any one chord: the six-string G-shape barre (ring finger on
+the low E and pinky on the high e, three frets from the barre), the hand split
+around the index (x 3 1 0 1 3, 8 7 5 5 5 7), and what the search once found in
+all fourths by barring a string just to put a 3rd under the index
+(x 3 2 5 4 2). -}
+unplayableGrips : List String
+unplayableGrips =
+    [ "8 7 5 5 5 8"
+    , "8 7 5 5 5 7"
+    , "8 7 5 5 7 7"
+    , "x 3 2 5 4 2"
+    , "x 3 5 5 4 2"
+    , "x 3 1 0 1 3"
+    , "x 3 5 5 5 6"
+    , "8 10 10 12 12 11"
+    ]
+
+
+{-| A chord chart, low string first, as `( string, fret )` notes. -}
+fromChart : String -> List ( Int, Int )
+fromChart grip =
+    String.words grip
+        |> List.reverse
+        |> List.indexedMap (\i fret -> String.toInt fret |> Maybe.map (Tuple.pair (i + 1)))
+        |> List.filterMap identity
 
 
 {-| A voicing as a chord chart: low string first, `x` for a string not played. -}
@@ -1551,23 +1528,43 @@ chart tuning notes =
 
 knownChordTests : Test
 knownChordTests =
+    let
+        found tuning scale root =
+            List.map (.notes >> chart tuning) (cagedVoicings tuning scale root)
+    in
     describe "the search finds the chords guitarists know"
-        (List.map
-            (\( tuning, ( root, scale, name ), wanted ) ->
-                test (name ++ " in " ++ tuning.name ++ ": " ++ String.join " or " wanted) <|
-                    \_ ->
-                        let
-                            found =
-                                List.map (.notes >> chart tuning) (cagedVoicings tuning scale root)
-                        in
-                        if List.any (\w -> List.member w found) wanted then
-                            Expect.pass
+        [ describe "and finds them"
+            (List.map
+                (\( tuning, ( root, scale, name ), wanted ) ->
+                    test (name ++ " in " ++ tuning.name ++ ": " ++ String.join " or " wanted) <|
+                        \_ ->
+                            if List.any (\w -> List.member w (found tuning scale root)) wanted then
+                                Expect.pass
 
-                        else
-                            Expect.fail ("found only: " ++ String.join ", " found)
+                            else
+                                Expect.fail ("found only: " ++ String.join ", " (found tuning scale root))
+                )
+                knownChords
             )
-            knownChords
-        )
+        , describe "and plays every one of them"
+            (List.map
+                (\( tuning, ( _, _, name ), wanted ) ->
+                    test (name ++ " in " ++ tuning.name ++ ": a hand can hold " ++ String.join " and " wanted) <|
+                        \_ ->
+                            List.filter (\grip -> fingering (fromChart grip) == Nothing) wanted
+                                |> Expect.equal []
+                )
+                knownChords
+            )
+        , describe "and no grip a hand cannot hold"
+            (List.map
+                (\grip ->
+                    test grip <|
+                        \_ -> fingering (fromChart grip) |> Expect.equal Nothing
+                )
+                unplayableGrips
+            )
+        ]
 
 
 

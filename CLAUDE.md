@@ -430,20 +430,47 @@ Chords is **Chord tones** (triads and arpeggios): what chords are made of.
   D's open low D. In that range `chordSearch` builds every voicing of one
   chord tone per string on a run of adjacent strings (four at least, or every
   string on a smaller neck; fewer is a fragment the neck's end cut off),
-  pruning as soon as the fretted notes spread past four frets, and keeps those
-  that are `playable` and hold the root, third and any seventh. The best one
-  wins by `voicingRank`: root in the bass, most strings, fewest fingers, third
-  not doubled (what makes the A-shape barre beat an open string mixed into
-  it), most open strings, narrowest stretch. Each box repeats an octave either
-  way; a voicing two boxes pick is drawn once (in an open tuning the boxes
-  overlap and often agree).
+  pruning as soon as the fretted notes spread more than 12 cm along the neck,
+  and keeps those that hold the root, third and any seventh and that a hand
+  can hold (`fingering`, see **The hand model**). The best one wins by
+  `voicingRank`: root in the bass, then the most strings for the least strain
+  (`stringWorth`: a string is worth 0.3 of strain), fewest fingers, third not
+  doubled (what makes the A-shape barre beat an open string mixed into it),
+  most open strings. Each box repeats an octave either way; a voicing two
+  boxes pick is drawn once (in an open tuning the boxes overlap and often
+  agree).
+- **The hand model** decides what is playable, and it is the place to improve
+  it: by rules about hands, never by lists of shapes, which cannot work for a
+  custom tuning. `fingerings` lists every way to put fingers 1–4 on the
+  fretted notes: later fingers further up the neck; on one fret a later finger
+  never reaches further across the neck than an earlier one (it would lie over
+  its tip); a finger holds several notes only at one fret with nothing open
+  under it, the index as a barre from the high e (unplayed strings under it
+  are muted), any other finger as a tip barre over at most three neighboring
+  strings. `strain` scores a fingering by anatomy, in millimeters
+  (`fretAlong`, `stringGap`: a 648 mm scale): the fingers grow from a row of
+  knuckles 15 mm below the voicing's highest string, 14–22 mm apart
+  (`knuckleSpacings`), and each fingertip can lean along the neck from its
+  knuckle by `splay` (index 10°, the others 30°) of how far across the neck
+  it reaches, at most 30 mm (`leanCap`). An index barre lies flat along its
+  fret, so it cannot lean and pins the knuckles. `strain` is how much of its
+  lean the worst-placed finger needs; above 1 no hand can play it. That puts
+  the six-string G-shape barre (8 7 5 5 5 8) out of reach near the nut (its
+  pinky on the high e, three frets from the barre) and lets stretches grow up
+  the neck where frets are narrow. The parameters were fitted in a Python
+  prototype: every chord in `knownChords` within reach, every grip in
+  `unplayableGrips` beyond it. The model is known to be imperfect (it admits
+  a few grips that look wrong high up the neck); improve it with general
+  rules about hands, and refit.
 - **Validated, not trusted**: `knownChordTests` holds the search to a list of
   chords a guitarist knows (`knownChords`) — the standard open chords in all
-  five qualities, the full CAGED barre sets of C, G and Am, and the open
-  chords of drop D, DADGAD, open G, open D and open E. Nothing in the search
-  is per-tuning; those come out of it. The rules were tuned against that list
-  in a Python prototype first, so a new rule should be checked against it the
-  same way: add the chords it should find before changing the ranking.
+  five qualities, the full CAGED barre sets of C, G and Am, the open
+  chords of drop D, DADGAD, open G, open D and open E, and C in all fourths —
+  checks the hand model can hold every one of them, and that it cannot hold
+  any grip in `unplayableGrips` (charts, so the same in any tuning). Nothing
+  in the search is per-tuning; those come out of it. A change to the hand
+  model or the ranking should be checked against both lists, in the prototype
+  first.
 - A voicing is a `Triad` record: `inversion` is the shape (0 C … 4 D, read off
   the box: a major chord's box 1 is its G shape, a minor's its E shape), which
   picks its color (`--inv-1` … `--inv-5`; 4 and 5 are boxes 4 and 5's hues
@@ -452,8 +479,8 @@ Chords is **Chord tones** (triads and arpeggios): what chords are made of.
   clips at the top string and breaks `pillOutline`, which needs a lasso
   narrower than a string gap (36).
 - The `cagedChords` test checks every voicing in every tuning and root is all
-  chord tones, one per string, on the neck, playable, with root, third (and
-  seventh) present on six strings.
+  chord tones, one per string, on the neck, with a fingering a hand can hold,
+  and root, third (and seventh) present on six strings.
 
 ## Chords in key
 

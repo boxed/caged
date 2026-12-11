@@ -30,6 +30,7 @@ port module Main exposing
     , toggleInterval
     , triadVoicingsFor
     , cagedVoicings
+    , fingering
     , degreeChord
     , hasDegreeChords
     , romanNumeral
@@ -3217,7 +3218,7 @@ takes the fret range the box covers on any string — a hand position, not the
 box's pitch frame, so a string tuned down still offers its new open note, which
 is what an altered tuning is for — and searches it for voicings: one chord tone
 per string on a run of adjacent strings, four strings at least (fewer on a
-smaller neck), that a hand can play (`playable`) and that hold the root, the
+smaller neck), that a hand can hold (`fingering`) and that hold the root, the
 third and any seventh. Of those it keeps the best (`voicingRank`). Every box
 repeats an octave either way; a voicing two boxes both pick is drawn once.
 
@@ -3294,7 +3295,7 @@ cagedVoicings tuning scale root =
 the top string down, or `Nothing` if no playable one holds the chord.
 
 It builds voicings a string at a time, top to bottom, abandoning one as soon
-as its fretted notes spread wider than a hand (`playable`'s four frets), so the
+as its fretted notes spread further along the neck than a hand reaches, so the
 search stays small: on each string only the chord tones in the range, and an
 open string wherever the range reaches the nut. -}
 chordSearch : Tuning -> ScaleType -> Int -> ( Int, Int ) -> Maybe (List ( Int, Int ))
@@ -3330,14 +3331,16 @@ chordSearch tuning scale root ( lo, hi ) =
             List.range (max 0 lo) (min numFrets hi)
                 |> List.filter (\f -> List.member (tone ( s, f )) tones)
 
+        -- Cheap pruning before any fingering is tried (`fingering`): no
+        -- hand spans more than 12 cm along the neck.
         fits notes =
             let
-                fretted =
-                    List.filter ((<) 0) (List.map Tuple.second notes)
+                along =
+                    List.filter (\( _, f ) -> f > 0) notes |> List.map (Tuple.second >> fretAlong)
             in
-            case ( List.maximum fretted, List.minimum fretted ) of
+            case ( List.maximum along, List.minimum along ) of
                 ( Just top, Just bottom ) ->
-                    top - bottom <= 3
+                    top - bottom <= 120
 
                 _ ->
                     True
@@ -3374,30 +3377,28 @@ chordSearch tuning scale root ( lo, hi ) =
             List.all (\t -> List.member t (List.map tone notes)) essential
     in
     runs
-        |> List.filter (\notes -> holds notes && playable notes)
-        |> List.sortBy (voicingRank tuning root)
+        |> List.filter holds
+        |> List.filterMap (\notes -> fingering notes |> Maybe.map (\hand -> ( notes, hand )))
+        |> List.sortBy (\( notes, hand ) -> voicingRank tuning root hand notes)
         |> List.head
+        |> Maybe.map Tuple.first
 
 
 {-| How a guitarist would choose between voicings in one position, best first:
-the root in the bass, then as many strings as possible, then as few fingers,
-then not doubling the third (the classic voicing rule, and what makes the A
-shape's barre beat an open string mixed into it), then as many open strings,
-then the narrowest stretch. Each rule is the tie-break for the ones before. -}
-voicingRank : Tuning -> Int -> List ( Int, Int ) -> List Int
-voicingRank tuning root notes =
+the root in the bass, then the most strings for the least strain on the hand
+(`strain`, in its easiest fingering, `fingering`), a string being worth
+`stringWorth` of it, then as few fingers, then not doubling the third (the
+classic voicing rule, and what makes the A shape's barre beat an open string
+mixed into it), then as many open strings. Each rule is the tie-break for the
+ones before. -}
+voicingRank : Tuning -> Int -> ( Hand, Float ) -> List ( Int, Int ) -> List Int
+voicingRank tuning root ( hand, handStrain ) notes =
     let
         tone ( s, f ) =
             modBy 12 (noteAt tuning s f - root)
 
         bass =
             List.reverse notes |> List.head |> Maybe.map tone |> Maybe.withDefault 0
-
-        fretted =
-            List.filter ((<) 0) (List.map Tuple.second notes)
-
-        span =
-            Maybe.map2 (-) (List.maximum fretted) (List.minimum fretted) |> Maybe.withDefault 0
 
         thirds =
             List.length (List.filter (\t -> t == 3 || t == 4) (List.map tone notes))
@@ -3407,101 +3408,265 @@ voicingRank tuning root notes =
 
       else
         1
-    , negate (List.length notes)
-    , fingers notes
+    , round (100 * (handStrain - stringWorth * toFloat (List.length notes)))
+    , List.length hand
     , if thirds > 1 then
         1
 
       else
         0
     , negate (List.length (List.filter ((==) 0) (List.map Tuple.second notes)))
-    , span
     ]
 
 
-{-| Whether a hand can play a voicing: its fretted notes within four frets
-(open strings aside), and four fingers at most, a barre counting as one. -}
-playable : List ( Int, Int ) -> Bool
-playable notes =
+{-| How much strain (`strain`, 0 to 1) one more string in a voicing is worth:
+a grip that strains the hand more than this for each string it adds loses to
+the more comfortable grip without them. -}
+stringWorth : Float
+stringWorth =
+    0.3
+
+
+{-| A fingering: the notes each finger (1 index … 4 pinky) holds down. -}
+type alias Hand =
+    List ( Int, List ( Int, Int ) )
+
+
+{-| The easiest way to finger a voicing and how hard it is (`strain`), or
+`Nothing` if no hand can play it. -}
+fingering : List ( Int, Int ) -> Maybe ( Hand, Float )
+fingering notes =
+    fingerings notes
+        |> List.map (\hand -> ( hand, strain hand ))
+        |> List.filter (\( _, handStrain ) -> handStrain <= 1)
+        |> List.sortBy Tuple.second
+        |> List.head
+
+
+{-| Every way to finger a voicing that keeps the fingers in their order. A
+finger further up the neck is a later finger. On one fret they may sit in any
+order across the strings but one: a later finger cannot reach further across
+the neck than an earlier one's tip, since it would have to lie over it.
+
+One finger holds several notes only at one fret, as a barre, with every string
+under it fretted at least that high or not played, since a finger laid flat
+would stop an open string beneath it. The index lies flat from the bottom edge
+of the neck, so its barre runs from the high e to the last string it holds;
+any other finger flattens just its tip, across at most three neighboring
+strings (the ring finger in the A-shape barre). -}
+fingerings : List ( Int, Int ) -> List Hand
+fingerings notes =
     let
         fretted =
-            List.map Tuple.second (List.filter (\( _, f ) -> f > 0) notes)
+            List.filter (\( _, f ) -> f > 0) notes |> List.sortBy (\( s, f ) -> ( f, s ))
 
-        span =
-            Maybe.map2 (-) (List.maximum fretted) (List.minimum fretted) |> Maybe.withDefault 0
+        -- Under a barre a string is fretted at least as high, or not played
+        -- at all (the finger mutes it); an open string would be stopped.
+        stoppedAt f s =
+            List.all (\( s2, g ) -> s2 /= s || g >= f) notes
+
+        barreHolds finger f held =
+            case ( List.minimum held, List.maximum held ) of
+                ( Just top, Just bottom ) ->
+                    if top == bottom then
+                        True
+
+                    else if finger == 1 then
+                        List.all (stoppedAt f) (List.range 1 bottom)
+
+                    else
+                        bottom - top <= 2 && List.all (stoppedAt f) (List.range top bottom)
+
+                _ ->
+                    True
+
+        -- On one fret, an earlier finger reaches further across the neck.
+        inOrder current finger held =
+            List.all
+                (\( other, ( _, otherHeld ) ) ->
+                    if other < finger then
+                        List.all (\s -> List.all (\o -> s < o) otherHeld) held
+
+                    else
+                        other == finger || List.all (\s -> List.all (\o -> s > o) otherHeld) held
+                )
+                current
+
+        -- `below` is the highest finger used at a lower fret; `here` the
+        -- fingers placed at the current fret, with that fret and their strings.
+        place remaining below here done =
+            case remaining of
+                [] ->
+                    [ done ++ here ]
+
+                ( s, f ) :: rest ->
+                    let
+                        ( floor, current, finished ) =
+                            case here of
+                                ( _, ( g, _ ) ) :: _ ->
+                                    if g == f then
+                                        ( below, here, done )
+
+                                    else
+                                        ( List.foldl (\( k, _ ) m -> max k m) below here, [], done ++ here )
+
+                                [] ->
+                                    ( below, [], done )
+                    in
+                    List.range (floor + 1) 4
+                        |> List.concatMap
+                            (\k ->
+                                let
+                                    ( mine, others ) =
+                                        List.partition (\( k2, _ ) -> k2 == k) current
+
+                                    held =
+                                        s :: List.concatMap (\( _, ( _, h ) ) -> h) mine
+                                in
+                                if barreHolds k f held && inOrder others k held then
+                                    place rest floor (( k, ( f, held ) ) :: others) finished
+
+                                else
+                                    []
+                            )
     in
-    span <= 3 && fingers notes <= 4
+    place fretted 0 [] []
+        |> List.map (List.map (\( k, ( f, held ) ) -> ( k, List.map (\s -> ( s, f )) held )))
 
 
-{-| Fingers a voicing takes: one per fretted note, but one for every note a
-barre holds down. -}
-fingers : List ( Int, Int ) -> Int
-fingers notes =
+{-| How hard a fingering is on the hand, from 0 (every finger straight across
+the neck) to 1 (as far as a hand goes); above 1 no hand can play it.
+
+The model is the hand's anatomy. The fingers grow from a row of knuckles that
+lies along the neck just below the strings, below the highest string the
+voicing plays (which is why a barre runs from the high e), a finger's width
+apart (`knuckleSpacings`: the hand can spread or squeeze them a little). Each
+finger reaches across the neck from its knuckle to its fingertip and can lean
+only so far from straight across, toward the nut or the body (`splay`): the
+further across the neck it reaches, the further along the neck its tip can
+land. The hand slides along the neck to wherever the fingertips need it, and
+`strain` is how much of its lean the worst-placed finger then needs.
+
+So nothing here knows about frets or shapes: a stretch is a distance in
+millimeters (`fretAlong`), easier high up the neck where the frets are close,
+and a finger on a string near the knuckles, like the pinky on the high e,
+cannot lean as far as one reaching across to the bass strings. An index barre
+lies flat along its fret, so it cannot lean at all, and pins the knuckles in
+place: that is what puts the six-string G-shape barre out of reach, its pinky
+three frets from the barre on the string nearest the knuckles. -}
+strain : Hand -> Float
+strain hand =
     let
-        fretted =
-            List.filter (\( _, f ) -> f > 0) notes
+        top =
+            List.concatMap (Tuple.second >> List.map Tuple.first) hand |> List.minimum |> Maybe.withDefault 1
+
+        -- Where each finger needs its knuckle row to start, and how far its
+        -- lean lets that move.
+        need spacing ( finger, held ) =
+            case held of
+                ( _, fret ) :: more ->
+                    let
+                        along =
+                            fretAlong fret
+
+                        deepest =
+                            List.map Tuple.first held |> List.maximum |> Maybe.withDefault top
+
+                        across =
+                            knuckleDepth + toFloat (deepest - top) * stringGap along
+                    in
+                    Just
+                        ( along - toFloat (finger - 1) * spacing
+                        , if finger == 1 && not (List.isEmpty more) then
+                            1
+
+                          else
+                            min leanCap (across * tan (degrees (splay finger)))
+                        )
+
+                [] ->
+                    Nothing
+
+        -- How much of their lean the fingers need for the row to sit
+        -- somewhere they all reach from.
+        leanAt spacing =
+            let
+                needs =
+                    List.filterMap (need spacing) hand
+            in
+            List.concatMap (\( at, room ) -> List.map (\( at2, room2 ) -> (at - at2) / (room + room2)) needs) needs
+                |> List.maximum
+                |> Maybe.withDefault 0
     in
-    case barreIn notes of
-        Just ( low, _, _ ) ->
-            1 + List.length (List.filter (\( _, f ) -> f > low) fretted)
-
-        Nothing ->
-            List.length fretted
+    List.map leanAt knuckleSpacings |> List.minimum |> Maybe.withDefault 0
 
 
-{-| The barre a voicing is played with, if any: the index finger laid across
-the strings at its lowest fretted fret, as `( fret, top string, bottom string )`.
-It runs from the high e, string 1 — a finger lies across from the bottom
-edge of the neck — to the last string it holds at that fret, whatever strings
-the voicing plays. It is there when two or more strings are stopped at that
-fret and every string it crosses, the high e included, is stopped at it or
-higher: a barre cannot leave an open or unplayed string under it, so a voicing
-that leaves the high e out cannot be barred. -}
+{-| How far the knuckles sit below the highest string, in millimeters. -}
+knuckleDepth : Float
+knuckleDepth =
+    15
+
+
+{-| How far apart along the neck the knuckle row puts neighboring fingers, in
+millimeters: about a finger's width, a little more or less as the hand
+spreads or squeezes. -}
+knuckleSpacings : List Float
+knuckleSpacings =
+    [ 14, 16, 18, 20, 22 ]
+
+
+{-| How far, in degrees, each finger (1 index … 4 pinky) leans from straight
+across the neck. The index, which the others lean away from, hardly at all. -}
+splay : Int -> Float
+splay finger =
+    if finger == 1 then
+        10
+
+    else
+        30
+
+
+{-| The furthest a fingertip lands from its knuckle's place along the neck, in
+millimeters, however far across the neck the finger reaches. -}
+leanCap : Float
+leanCap =
+    30
+
+
+{-| Where a fingertip stopping a fret sits along the neck, in millimeters from
+the nut: just behind the fret wire, frets placed by 2^(1/12) on a 648 mm scale. -}
+fretAlong : Int -> Float
+fretAlong f =
+    let
+        wire k =
+            648 * (1 - 2 ^ (-(toFloat k) / 12))
+    in
+    wire f - 0.35 * (wire f - wire (f - 1))
+
+
+{-| How far apart the strings are at a point along the neck, in millimeters:
+7.2 at the nut, fanning out to 10.2 at the twelfth fret. -}
+stringGap : Float -> Float
+stringGap along =
+    7.2 + 3 * along / 324
+
+
+{-| The barre a voicing is played with, if any, as `( fret, top string,
+bottom string )`: the index finger of its easiest fingering (`fingering`),
+when it holds two strings or more. It is drawn from the high e, where the
+finger lies from, to the last string it holds. -}
 barreOf : Triad -> Maybe ( Int, Int, Int )
 barreOf voicing =
-    barreIn voicing.notes
+    fingering voicing.notes
+        |> Maybe.andThen
+            (\( hand, _ ) ->
+                case List.filter (\( finger, _ ) -> finger == 1) hand of
+                    [ ( _, (( _, fret ) :: _ :: _) as held ) ] ->
+                        Just ( fret, 1, List.map Tuple.first held |> List.maximum |> Maybe.withDefault 1 )
 
-
-barreIn : List ( Int, Int ) -> Maybe ( Int, Int, Int )
-barreIn notes =
-    let
-        fretted =
-            List.filter (\( _, f ) -> f > 0) notes
-    in
-    case List.minimum (List.map Tuple.second fretted) of
-        Nothing ->
-            Nothing
-
-        Just low ->
-            let
-                at =
-                    List.filterMap
-                        (\( s, f ) ->
-                            if f == low then
-                                Just s
-
-                            else
-                                Nothing
-                        )
-                        fretted
-
-                -- A finger lies across from the bottom of the guitar: the
-                -- barre always starts at the high e, string 1, and reaches to
-                -- the last string it holds at its fret.
-                top =
-                    1
-
-                bottom =
-                    List.maximum at |> Maybe.withDefault 0
-
-                stopped s =
-                    List.any (\( s2, f ) -> s2 == s && f >= low) fretted
-            in
-            if List.length at >= 2 && List.all stopped (List.range top bottom) then
-                Just ( low, top, bottom )
-
-            else
-                Nothing
+                    _ ->
+                        Nothing
+            )
 
 
 {-| One close-position triad: three chord tones on three adjacent strings, one
@@ -7969,7 +8134,7 @@ accidentalWidth =
 
 accidentalGap : Float
 accidentalGap =
-    0.8
+    1.5
 
 
 {-| Path for one accidental character as `accidentalGlyph` writes it, in a box

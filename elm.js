@@ -16605,94 +16605,305 @@ var $elm$core$List$minimum = function (list) {
 		return $elm$core$Maybe$Nothing;
 	}
 };
-var $author$project$Main$barreIn = function (notes) {
-	var fretted = A2(
-		$elm$core$List$filter,
-		function (_v3) {
-			var f = _v3.b;
-			return f > 0;
-		},
-		notes);
-	var _v0 = $elm$core$List$minimum(
-		A2($elm$core$List$map, $elm$core$Tuple$second, fretted));
-	if (_v0.$ === 1) {
-		return $elm$core$Maybe$Nothing;
-	} else {
-		var low = _v0.a;
-		var top = 1;
-		var stopped = function (s) {
+var $elm$core$List$partition = F2(
+	function (pred, list) {
+		var step = F2(
+			function (x, _v0) {
+				var trues = _v0.a;
+				var falses = _v0.b;
+				return pred(x) ? _Utils_Tuple2(
+					A2($elm$core$List$cons, x, trues),
+					falses) : _Utils_Tuple2(
+					trues,
+					A2($elm$core$List$cons, x, falses));
+			});
+		return A3(
+			$elm$core$List$foldr,
+			step,
+			_Utils_Tuple2(_List_Nil, _List_Nil),
+			list);
+	});
+var $author$project$Main$fingerings = function (notes) {
+	var stoppedAt = F2(
+		function (f, s) {
 			return A2(
-				$elm$core$List$any,
-				function (_v2) {
-					var s2 = _v2.a;
-					var f = _v2.b;
-					return _Utils_eq(s2, s) && (_Utils_cmp(f, low) > -1);
+				$elm$core$List$all,
+				function (_v18) {
+					var s2 = _v18.a;
+					var g = _v18.b;
+					return (!_Utils_eq(s2, s)) || (_Utils_cmp(g, f) > -1);
 				},
-				fretted);
-		};
-		var at = A2(
-			$elm$core$List$filterMap,
-			function (_v1) {
-				var s = _v1.a;
-				var f = _v1.b;
-				return _Utils_eq(f, low) ? $elm$core$Maybe$Just(s) : $elm$core$Maybe$Nothing;
-			},
-			fretted);
-		var bottom = A2(
-			$elm$core$Maybe$withDefault,
-			0,
-			$elm$core$List$maximum(at));
-		return (($elm$core$List$length(at) >= 2) && A2(
-			$elm$core$List$all,
-			stopped,
-			A2($elm$core$List$range, top, bottom))) ? $elm$core$Maybe$Just(
-			_Utils_Tuple3(low, top, bottom)) : $elm$core$Maybe$Nothing;
-	}
-};
-var $author$project$Main$fingers = function (notes) {
+				notes);
+		});
+	var inOrder = F3(
+		function (current, finger, held) {
+			return A2(
+				$elm$core$List$all,
+				function (_v16) {
+					var other = _v16.a;
+					var _v17 = _v16.b;
+					var otherHeld = _v17.b;
+					return (_Utils_cmp(other, finger) < 0) ? A2(
+						$elm$core$List$all,
+						function (s) {
+							return A2(
+								$elm$core$List$all,
+								function (o) {
+									return _Utils_cmp(s, o) < 0;
+								},
+								otherHeld);
+						},
+						held) : (_Utils_eq(other, finger) || A2(
+						$elm$core$List$all,
+						function (s) {
+							return A2(
+								$elm$core$List$all,
+								function (o) {
+									return _Utils_cmp(s, o) > 0;
+								},
+								otherHeld);
+						},
+						held));
+				},
+				current);
+		});
 	var fretted = A2(
-		$elm$core$List$filter,
-		function (_v3) {
-			var f = _v3.b;
-			return f > 0;
+		$elm$core$List$sortBy,
+		function (_v15) {
+			var s = _v15.a;
+			var f = _v15.b;
+			return _Utils_Tuple2(f, s);
 		},
-		notes);
-	var _v0 = $author$project$Main$barreIn(notes);
-	if (!_v0.$) {
-		var _v1 = _v0.a;
-		var low = _v1.a;
-		return 1 + $elm$core$List$length(
-			A2(
-				$elm$core$List$filter,
-				function (_v2) {
-					var f = _v2.b;
-					return _Utils_cmp(f, low) > 0;
-				},
-				fretted));
-	} else {
-		return $elm$core$List$length(fretted);
-	}
-};
-var $author$project$Main$playable = function (notes) {
-	var fretted = A2(
-		$elm$core$List$map,
-		$elm$core$Tuple$second,
 		A2(
 			$elm$core$List$filter,
-			function (_v0) {
-				var f = _v0.b;
+			function (_v14) {
+				var f = _v14.b;
 				return f > 0;
 			},
 			notes));
-	var span = A2(
+	var barreHolds = F3(
+		function (finger, f, held) {
+			var _v13 = _Utils_Tuple2(
+				$elm$core$List$minimum(held),
+				$elm$core$List$maximum(held));
+			if ((!_v13.a.$) && (!_v13.b.$)) {
+				var top = _v13.a.a;
+				var bottom = _v13.b.a;
+				return _Utils_eq(top, bottom) ? true : ((finger === 1) ? A2(
+					$elm$core$List$all,
+					stoppedAt(f),
+					A2($elm$core$List$range, 1, bottom)) : (((bottom - top) <= 2) && A2(
+					$elm$core$List$all,
+					stoppedAt(f),
+					A2($elm$core$List$range, top, bottom))));
+			} else {
+				return true;
+			}
+		});
+	var place = F4(
+		function (remaining, below, here, done) {
+			if (!remaining.b) {
+				return _List_fromArray(
+					[
+						_Utils_ap(done, here)
+					]);
+			} else {
+				var _v1 = remaining.a;
+				var s = _v1.a;
+				var f = _v1.b;
+				var rest = remaining.b;
+				var _v2 = function () {
+					if (here.b) {
+						var _v4 = here.a;
+						var _v5 = _v4.b;
+						var g = _v5.a;
+						return _Utils_eq(g, f) ? _Utils_Tuple3(below, here, done) : _Utils_Tuple3(
+							A3(
+								$elm$core$List$foldl,
+								F2(
+									function (_v6, m) {
+										var k = _v6.a;
+										return A2($elm$core$Basics$max, k, m);
+									}),
+								below,
+								here),
+							_List_Nil,
+							_Utils_ap(done, here));
+					} else {
+						return _Utils_Tuple3(below, _List_Nil, done);
+					}
+				}();
+				var floor = _v2.a;
+				var current = _v2.b;
+				var finished = _v2.c;
+				return A2(
+					$elm$core$List$concatMap,
+					function (k) {
+						var _v7 = A2(
+							$elm$core$List$partition,
+							function (_v8) {
+								var k2 = _v8.a;
+								return _Utils_eq(k2, k);
+							},
+							current);
+						var mine = _v7.a;
+						var others = _v7.b;
+						var held = A2(
+							$elm$core$List$cons,
+							s,
+							A2(
+								$elm$core$List$concatMap,
+								function (_v9) {
+									var _v10 = _v9.b;
+									var h = _v10.b;
+									return h;
+								},
+								mine));
+						return (A3(barreHolds, k, f, held) && A3(inOrder, others, k, held)) ? A4(
+							place,
+							rest,
+							floor,
+							A2(
+								$elm$core$List$cons,
+								_Utils_Tuple2(
+									k,
+									_Utils_Tuple2(f, held)),
+								others),
+							finished) : _List_Nil;
+					},
+					A2($elm$core$List$range, floor + 1, 4));
+			}
+		});
+	return A2(
+		$elm$core$List$map,
+		$elm$core$List$map(
+			function (_v11) {
+				var k = _v11.a;
+				var _v12 = _v11.b;
+				var f = _v12.a;
+				var held = _v12.b;
+				return _Utils_Tuple2(
+					k,
+					A2(
+						$elm$core$List$map,
+						function (s) {
+							return _Utils_Tuple2(s, f);
+						},
+						held));
+			}),
+		A4(place, fretted, 0, _List_Nil, _List_Nil));
+};
+var $elm$core$Basics$pi = _Basics_pi;
+var $elm$core$Basics$degrees = function (angleInDegrees) {
+	return (angleInDegrees * $elm$core$Basics$pi) / 180;
+};
+var $author$project$Main$fretAlong = function (f) {
+	var wire = function (k) {
+		return 648 * (1 - A2($elm$core$Basics$pow, 2, (-k) / 12));
+	};
+	return wire(f) - (0.35 * (wire(f) - wire(f - 1)));
+};
+var $author$project$Main$knuckleDepth = 15;
+var $author$project$Main$knuckleSpacings = _List_fromArray(
+	[14, 16, 18, 20, 22]);
+var $author$project$Main$leanCap = 30;
+var $author$project$Main$splay = function (finger) {
+	return (finger === 1) ? 10 : 30;
+};
+var $author$project$Main$stringGap = function (along) {
+	return 7.2 + ((3 * along) / 324);
+};
+var $elm$core$Basics$tan = _Basics_tan;
+var $author$project$Main$strain = function (hand) {
+	var top = A2(
+		$elm$core$Maybe$withDefault,
+		1,
+		$elm$core$List$minimum(
+			A2(
+				$elm$core$List$concatMap,
+				A2(
+					$elm$core$Basics$composeR,
+					$elm$core$Tuple$second,
+					$elm$core$List$map($elm$core$Tuple$first)),
+				hand)));
+	var need = F2(
+		function (spacing, _v4) {
+			var finger = _v4.a;
+			var held = _v4.b;
+			if (held.b) {
+				var _v3 = held.a;
+				var fret = _v3.b;
+				var more = held.b;
+				var deepest = A2(
+					$elm$core$Maybe$withDefault,
+					top,
+					$elm$core$List$maximum(
+						A2($elm$core$List$map, $elm$core$Tuple$first, held)));
+				var along = $author$project$Main$fretAlong(fret);
+				var across = $author$project$Main$knuckleDepth + ((deepest - top) * $author$project$Main$stringGap(along));
+				return $elm$core$Maybe$Just(
+					_Utils_Tuple2(
+						along - ((finger - 1) * spacing),
+						((finger === 1) && (!$elm$core$List$isEmpty(more))) ? 1 : A2(
+							$elm$core$Basics$min,
+							$author$project$Main$leanCap,
+							across * $elm$core$Basics$tan(
+								$elm$core$Basics$degrees(
+									$author$project$Main$splay(finger))))));
+			} else {
+				return $elm$core$Maybe$Nothing;
+			}
+		});
+	var leanAt = function (spacing) {
+		var needs = A2(
+			$elm$core$List$filterMap,
+			need(spacing),
+			hand);
+		return A2(
+			$elm$core$Maybe$withDefault,
+			0,
+			$elm$core$List$maximum(
+				A2(
+					$elm$core$List$concatMap,
+					function (_v0) {
+						var at = _v0.a;
+						var room = _v0.b;
+						return A2(
+							$elm$core$List$map,
+							function (_v1) {
+								var at2 = _v1.a;
+								var room2 = _v1.b;
+								return (at - at2) / (room + room2);
+							},
+							needs);
+					},
+					needs)));
+	};
+	return A2(
 		$elm$core$Maybe$withDefault,
 		0,
-		A3(
-			$elm$core$Maybe$map2,
-			$elm$core$Basics$sub,
-			$elm$core$List$maximum(fretted),
-			$elm$core$List$minimum(fretted)));
-	return (span <= 3) && ($author$project$Main$fingers(notes) <= 4);
+		$elm$core$List$minimum(
+			A2($elm$core$List$map, leanAt, $author$project$Main$knuckleSpacings)));
+};
+var $author$project$Main$fingering = function (notes) {
+	return $elm$core$List$head(
+		A2(
+			$elm$core$List$sortBy,
+			$elm$core$Tuple$second,
+			A2(
+				$elm$core$List$filter,
+				function (_v0) {
+					var handStrain = _v0.b;
+					return handStrain <= 1;
+				},
+				A2(
+					$elm$core$List$map,
+					function (hand) {
+						return _Utils_Tuple2(
+							hand,
+							$author$project$Main$strain(hand));
+					},
+					$author$project$Main$fingerings(notes)))));
 };
 var $author$project$Main$seventhOf = function (scale) {
 	seventhOf:
@@ -16843,11 +17054,14 @@ var $author$project$Main$seventhOf = function (scale) {
 		}
 	}
 };
-var $author$project$Main$voicingRank = F3(
-	function (tuning, root, notes) {
-		var tone = function (_v0) {
-			var s = _v0.a;
-			var f = _v0.b;
+var $author$project$Main$stringWorth = 0.3;
+var $author$project$Main$voicingRank = F4(
+	function (tuning, root, _v0, notes) {
+		var hand = _v0.a;
+		var handStrain = _v0.b;
+		var tone = function (_v1) {
+			var s = _v1.a;
+			var f = _v1.b;
 			return A2(
 				$elm$core$Basics$modBy,
 				12,
@@ -16860,18 +17074,6 @@ var $author$project$Main$voicingRank = F3(
 					return (t === 3) || (t === 4);
 				},
 				A2($elm$core$List$map, tone, notes)));
-		var fretted = A2(
-			$elm$core$List$filter,
-			$elm$core$Basics$lt(0),
-			A2($elm$core$List$map, $elm$core$Tuple$second, notes));
-		var span = A2(
-			$elm$core$Maybe$withDefault,
-			0,
-			A3(
-				$elm$core$Maybe$map2,
-				$elm$core$Basics$sub,
-				$elm$core$List$maximum(fretted),
-				$elm$core$List$minimum(fretted)));
 		var bass = A2(
 			$elm$core$Maybe$withDefault,
 			0,
@@ -16883,15 +17085,15 @@ var $author$project$Main$voicingRank = F3(
 		return _List_fromArray(
 			[
 				(!bass) ? 0 : 1,
-				-$elm$core$List$length(notes),
-				$author$project$Main$fingers(notes),
+				$elm$core$Basics$round(
+				100 * (handStrain - ($author$project$Main$stringWorth * $elm$core$List$length(notes)))),
+				$elm$core$List$length(hand),
 				(thirds > 1) ? 1 : 0,
 				-$elm$core$List$length(
 				A2(
 					$elm$core$List$filter,
 					$elm$core$Basics$eq(0),
-					A2($elm$core$List$map, $elm$core$Tuple$second, notes))),
-				span
+					A2($elm$core$List$map, $elm$core$Tuple$second, notes)))
 			]);
 	});
 var $author$project$Main$chordSearch = F4(
@@ -16899,9 +17101,9 @@ var $author$project$Main$chordSearch = F4(
 		var lo = _v0.a;
 		var hi = _v0.b;
 		var tones = $author$project$Main$scaleIntervals(scale);
-		var tone = function (_v2) {
-			var s = _v2.a;
-			var f = _v2.b;
+		var tone = function (_v4) {
+			var s = _v4.a;
+			var f = _v4.b;
 			return A2(
 				$elm$core$Basics$modBy,
 				12,
@@ -16925,17 +17127,23 @@ var $author$project$Main$chordSearch = F4(
 					A2($elm$core$Basics$min, $author$project$Main$numFrets, hi)));
 		};
 		var fits = function (notes) {
-			var fretted = A2(
-				$elm$core$List$filter,
-				$elm$core$Basics$lt(0),
-				A2($elm$core$List$map, $elm$core$Tuple$second, notes));
-			var _v1 = _Utils_Tuple2(
-				$elm$core$List$maximum(fretted),
-				$elm$core$List$minimum(fretted));
-			if ((!_v1.a.$) && (!_v1.b.$)) {
-				var top = _v1.a.a;
-				var bottom = _v1.b.a;
-				return (top - bottom) <= 3;
+			var along = A2(
+				$elm$core$List$map,
+				A2($elm$core$Basics$composeR, $elm$core$Tuple$second, $author$project$Main$fretAlong),
+				A2(
+					$elm$core$List$filter,
+					function (_v3) {
+						var f = _v3.b;
+						return f > 0;
+					},
+					notes));
+			var _v2 = _Utils_Tuple2(
+				$elm$core$List$maximum(along),
+				$elm$core$List$minimum(along));
+			if ((!_v2.a.$) && (!_v2.b.$)) {
+				var top = _v2.a.a;
+				var bottom = _v2.b.a;
+				return (top - bottom) <= 120;
 			} else {
 				return true;
 			}
@@ -16993,16 +17201,28 @@ var $author$project$Main$chordSearch = F4(
 						A2($elm$core$Basics$min, n, top + 5)));
 			},
 			A2($elm$core$List$range, 1, n));
-		return $elm$core$List$head(
-			A2(
-				$elm$core$List$sortBy,
-				A2($author$project$Main$voicingRank, tuning, root),
+		return A2(
+			$elm$core$Maybe$map,
+			$elm$core$Tuple$first,
+			$elm$core$List$head(
 				A2(
-					$elm$core$List$filter,
-					function (notes) {
-						return holds(notes) && $author$project$Main$playable(notes);
+					$elm$core$List$sortBy,
+					function (_v1) {
+						var notes = _v1.a;
+						var hand = _v1.b;
+						return A4($author$project$Main$voicingRank, tuning, root, hand, notes);
 					},
-					runs)));
+					A2(
+						$elm$core$List$filterMap,
+						function (notes) {
+							return A2(
+								$elm$core$Maybe$map,
+								function (hand) {
+									return _Utils_Tuple2(notes, hand);
+								},
+								$author$project$Main$fingering(notes));
+						},
+						A2($elm$core$List$filter, holds, runs)))));
 	});
 var $author$project$Main$pentAnchor = function (b) {
 	switch (b) {
@@ -17123,7 +17343,37 @@ var $author$project$Main$cagedVoicings = F3(
 					[-1, 0, 1])));
 	});
 var $author$project$Main$barreOf = function (voicing) {
-	return $author$project$Main$barreIn(voicing.q);
+	return A2(
+		$elm$core$Maybe$andThen,
+		function (_v0) {
+			var hand = _v0.a;
+			var _v1 = A2(
+				$elm$core$List$filter,
+				function (_v2) {
+					var finger = _v2.a;
+					return finger === 1;
+				},
+				hand);
+			if (((_v1.b && _v1.a.b.b) && _v1.a.b.b.b) && (!_v1.b.b)) {
+				var _v3 = _v1.a;
+				var held = _v3.b;
+				var _v4 = held.a;
+				var fret = _v4.b;
+				var _v5 = held.b;
+				return $elm$core$Maybe$Just(
+					_Utils_Tuple3(
+						fret,
+						1,
+						A2(
+							$elm$core$Maybe$withDefault,
+							1,
+							$elm$core$List$maximum(
+								A2($elm$core$List$map, $elm$core$Tuple$first, held)))));
+			} else {
+				return $elm$core$Maybe$Nothing;
+			}
+		},
+		$author$project$Main$fingering(voicing.q));
 };
 var $elm$svg$Svg$line = $elm$svg$Svg$trustedNode('line');
 var $author$project$Main$noteX = function (f) {
@@ -19324,7 +19574,7 @@ var $author$project$Main$chromaticMarker = F4(
 						]));
 		}
 	});
-var $author$project$Main$accidentalGap = 0.8;
+var $author$project$Main$accidentalGap = 1.5;
 var $author$project$Main$accidentalPath = function (c) {
 	switch (c) {
 		case '♭':
